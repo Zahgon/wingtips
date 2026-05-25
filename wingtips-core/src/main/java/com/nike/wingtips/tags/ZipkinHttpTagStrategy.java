@@ -2,7 +2,6 @@ package com.nike.wingtips.tags;
 
 import com.nike.internal.util.StringUtils;
 import com.nike.wingtips.Span;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,53 +42,21 @@ public class ZipkinHttpTagStrategy<REQ, RES> extends HttpTagAndSpanNamingStrateg
      */
     @SuppressWarnings("unchecked")
     public static <REQ, RES> ZipkinHttpTagStrategy<REQ, RES> getDefaultInstance() {
-        return (ZipkinHttpTagStrategy<REQ, RES>) DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleRequestTagging(
-        @NotNull Span span,
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_METHOD, adapter.getRequestHttpMethod(request));
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_PATH, adapter.getRequestPath(request));
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_URL, adapter.getRequestUrl(request));
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_ROUTE, adapter.getRequestUriPathTemplate(request, null));
+    protected void doHandleRequestTagging(@NotNull Span span, @NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleResponseAndErrorTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        // Now that we have both request and response, we'll re-try to get the route.
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_ROUTE, adapter.getRequestUriPathTemplate(request, response));
-
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.HTTP_STATUS_CODE, adapter.getResponseHttpStatus(response));
-
-        // For error tagging, we'll defer to the error Throwable if it's not null.
-        if (error != null) {
-            String message = error.getMessage();
-            if (message == null) {
-                message = error.getClass().getSimpleName();
-            }
-            addErrorTagToSpan(span, message);
-        }
-        else {
-            // The error Throwable was null, so we'll see if the adapter thinks this is an error response.
-            String errorTagValue = adapter.getErrorResponseTagValue(response);
-            if (StringUtils.isNotBlank(errorTagValue)) {
-                addErrorTagToSpan(span, errorTagValue);
-            }
-        }
+    protected void doHandleResponseAndErrorTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("WeakerAccess")
     protected void addErrorTagToSpan(Span span, String errorTagValue) {
-        putTagIfValueIsNotBlank(span, KnownZipkinTags.ERROR, errorTagValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

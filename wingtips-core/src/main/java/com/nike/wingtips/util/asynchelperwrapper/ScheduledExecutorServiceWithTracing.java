@@ -69,26 +69,26 @@ public class ScheduledExecutorServiceWithTracing extends ExecutorServiceWithTrac
      * @return {@code new ScheduledExecutorWithTracing(delegate)}
      */
     public static ScheduledExecutorServiceWithTracing withTracing(ScheduledExecutorService delegate) {
-        return new ScheduledExecutorServiceWithTracing(delegate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ScheduledFuture<?> schedule(Runnable command, long delay, TimeUnit unit) {
-        return delegate.schedule(new RunnableWithTracing(command), delay, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <V> ScheduledFuture<V> schedule(Callable<V> callable, long delay, TimeUnit unit) {
-        return this.delegate.schedule(new CallableWithTracing<>(callable), delay, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ScheduledFuture<?> scheduleAtFixedRate(Runnable command, long initialDelay, long period, TimeUnit unit) {
-        return this.delegate.scheduleAtFixedRate(new RunnableWithTracing(command), initialDelay, period, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ScheduledFuture<?> scheduleWithFixedDelay(Runnable command, long initialDelay, long delay, TimeUnit unit) {
-        return this.delegate.scheduleWithFixedDelay(new RunnableWithTracing(command), initialDelay, delay, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

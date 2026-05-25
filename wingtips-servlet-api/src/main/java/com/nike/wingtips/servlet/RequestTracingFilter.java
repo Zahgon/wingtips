@@ -11,15 +11,12 @@ import com.nike.wingtips.tags.NoOpHttpTagStrategy;
 import com.nike.wingtips.tags.OpenTracingHttpTagStrategy;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -28,7 +25,6 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
 import static com.nike.wingtips.servlet.ServletRuntime.ASYNC_LISTENER_CLASSNAME;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
@@ -102,8 +98,7 @@ public class RequestTracingFilter implements Filter {
      * If left unspecified, then {@link #getDefaultTagStrategy()} is used (defaults to
      * {@link ZipkinHttpTagStrategy}).
      */
-    public static final String TAG_AND_SPAN_NAMING_STRATEGY_INIT_PARAM_NAME =
-        "server-side-span-tag-and-naming-strategy";
+    public static final String TAG_AND_SPAN_NAMING_STRATEGY_INIT_PARAM_NAME = "server-side-span-tag-and-naming-strategy";
 
     /**
      * The param name for the {@link HttpTagAndSpanNamingAdapter} that should be used by this filter for span naming
@@ -113,10 +108,10 @@ public class RequestTracingFilter implements Filter {
      * <p>If left unspecified, then {@link #getDefaultTagAdapter()} is used (defaults to
      * {@link ServletRequestTagAdapter}).
      */
-    public static final String TAG_AND_SPAN_NAMING_ADAPTER_INIT_PARAM_NAME =
-        "server-side-span-tag-and-naming-adapter";
+    public static final String TAG_AND_SPAN_NAMING_ADAPTER_INIT_PARAM_NAME = "server-side-span-tag-and-naming-adapter";
 
     protected ServletRuntime servletRuntime;
+
     protected List<String> userIdHeaderKeysFromInitParam;
 
     /**
@@ -134,14 +129,12 @@ public class RequestTracingFilter implements Filter {
     @Override
     @SuppressWarnings("RedundantThrows")
     public void init(FilterConfig filterConfig) throws ServletException {
-        this.userIdHeaderKeysFromInitParam = initializeUserIdHeaderKeys(filterConfig);
-        this.tagAndNamingStrategy = initializeTagAndNamingStrategy(filterConfig);
-        this.tagAndNamingAdapter = initializeTagAndNamingAdapter(filterConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
-        // Nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -149,89 +142,16 @@ public class RequestTracingFilter implements Filter {
      * filter's logic is only executed once per request.
      */
     @Override
-    public void doFilter(ServletRequest request,
-                         ServletResponse response,
-                         FilterChain filterChain) throws IOException, ServletException {
-        if (!(request instanceof HttpServletRequest) || !(response instanceof HttpServletResponse)) {
-            throw new ServletException(this.getClass().getName() + " only supports HTTP requests");
-        }
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-
-        boolean filterHasAlreadyExecuted = request.getAttribute(FILTER_HAS_ALREADY_EXECUTED_ATTRIBUTE) != null;
-        if (filterHasAlreadyExecuted || skipDispatch(httpRequest)) {
-
-            // Already executed or we're supposed to skip, so continue the filter chain without doing the
-            //      distributed tracing work.
-            filterChain.doFilter(request, response);
-        }
-        else {
-            // Time to execute the distributed tracing logic.
-            request.setAttribute(FILTER_HAS_ALREADY_EXECUTED_ATTRIBUTE, Boolean.TRUE);
-            doFilterInternal(httpRequest, httpResponse, filterChain);
-        }
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Performs the distributed tracing work for each request's overall span. Guaranteed to only be called once per
      * request.
      */
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        // Surround the tracing filter logic with a try/finally that guarantees the original tracing and MDC info found
-        //      on the current thread at the beginning of this method is restored to this thread before this method
-        //      returns, even if the request ends up being an async request. Otherwise there's the possibility of
-        //      incorrect tracing information sticking around on this thread and potentially polluting other requests.
-
-        TracingState originalThreadInfo = TracingState.getCurrentThreadTracingState();
-        try {
-            Span overallRequestSpan = createNewSpanForRequest(request);
-
-            // Put the new span's trace info into the request attributes.
-            addTracingInfoToRequestAttributes(overallRequestSpan, request);
-
-            // Make sure we set the trace ID on the response header now before the response is committed (if we wait
-            //      until after the filter chain then the response might already be committed, silently preventing us
-            //      from setting the response header)
-            response.setHeader(TraceHeaders.TRACE_ID, overallRequestSpan.getTraceId());
-
-            TracingState originalRequestTracingState = TracingState.getCurrentThreadTracingState();
-            Throwable errorForTagging = null;
-            try {
-                tagAndNamingStrategy.handleRequestTagging(overallRequestSpan, request, tagAndNamingAdapter);
-                filterChain.doFilter(request, response);
-            } catch(Throwable t) {
-                errorForTagging = t;
-                throw t;
-            } finally {
-                if (isAsyncRequest(request)) {
-                    // Async, so we need to attach a listener to complete the original tracing state when the async
-                    //      servlet request finishes.
-                    // The listener will also add tags and set a final span name once the request is complete.
-                    setupTracingCompletionWhenAsyncRequestCompletes(
-                        request, response, originalRequestTracingState, tagAndNamingStrategy, tagAndNamingAdapter
-                    );
-                }
-                else {
-                    // Not async, so we need to finalize and complete the request span now.
-                    try {
-                        // Handle response/error tagging and final span name.
-                        tagAndNamingStrategy.handleResponseTaggingAndFinalSpanName(
-                            overallRequestSpan, request, response, errorForTagging, tagAndNamingAdapter
-                        );
-                    }
-                    finally {
-                        // Complete the overall request span.
-                        Tracer.getInstance().completeRequestSpan();
-                    }
-                }
-            }
-        }
-        finally {
-            //noinspection deprecation
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -242,26 +162,7 @@ public class RequestTracingFilter implements Filter {
      * is used to generate the initial span name.
      */
     protected Span createNewSpanForRequest(HttpServletRequest request) {
-        // See if there's trace info in the incoming request's headers. If so it becomes the parent trace.
-        Tracer tracer = Tracer.getInstance();
-        final Span parentSpan = HttpSpanFactory.fromHttpServletRequest(request, getUserIdHeaderKeys());
-        Span newSpan;
-
-        if (parentSpan != null) {
-            logger.debug("Found parent Span {}", parentSpan);
-            newSpan = tracer.startRequestWithChildSpan(
-                parentSpan,
-                getInitialSpanName(request, tagAndNamingStrategy, tagAndNamingAdapter)
-            );
-        }
-        else {
-            newSpan = tracer.startRequestWithRootSpan(
-                getInitialSpanName(request, tagAndNamingStrategy, tagAndNamingAdapter),
-                HttpSpanFactory.getUserIdFromHttpServletRequest(request, getUserIdHeaderKeys())
-            );
-            logger.debug("Parent span not found, starting a new span {}", newSpan);
-        }
-        return newSpan;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -271,14 +172,8 @@ public class RequestTracingFilter implements Filter {
      * @param request The request object to add tracing-related request attributes to.
      */
     protected void addTracingInfoToRequestAttributes(Span span, HttpServletRequest request) {
-        request.setAttribute(TraceHeaders.TRACE_SAMPLED, span.isSampleable());
-        request.setAttribute(TraceHeaders.TRACE_ID, span.getTraceId());
-        request.setAttribute(TraceHeaders.SPAN_ID, span.getSpanId());
-        request.setAttribute(TraceHeaders.PARENT_SPAN_ID, span.getParentSpanId());
-        request.setAttribute(TraceHeaders.SPAN_NAME, span.getSpanName());
-        request.setAttribute(Span.class.getName(), span);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * @param request The incoming request.
@@ -292,20 +187,8 @@ public class RequestTracingFilter implements Filter {
      * {@link HttpSpanFactory#getSpanName(HttpServletRequest)} if the {@link HttpTagAndSpanNamingStrategy} returns
      * null or blank.
      */
-    protected String getInitialSpanName(
-        HttpServletRequest request,
-        HttpTagAndSpanNamingStrategy<HttpServletRequest, ?> namingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpServletRequest, ?> adapter
-    ) {
-        // Try the naming strategy first.
-        String spanNameFromStrategy = namingStrategy.getInitialSpanName(request, adapter);
-
-        if (StringUtils.isNotBlank(spanNameFromStrategy)) {
-            return spanNameFromStrategy;
-        }
-
-        // The naming strategy didn't have anything for us. Fall back to something reasonable.
-        return HttpSpanFactory.getSpanName(request);
+    protected String getInitialSpanName(HttpServletRequest request, HttpTagAndSpanNamingStrategy<HttpServletRequest, ?> namingStrategy, HttpTagAndSpanNamingAdapter<HttpServletRequest, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -316,7 +199,7 @@ public class RequestTracingFilter implements Filter {
      */
     @SuppressWarnings("unused")
     protected boolean skipDispatch(HttpServletRequest request) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -349,7 +232,7 @@ public class RequestTracingFilter implements Filter {
      * for.
      */
     protected List<String> getUserIdHeaderKeys() {
-        return userIdHeaderKeysFromInitParam;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -365,13 +248,7 @@ public class RequestTracingFilter implements Filter {
      * @return The {@link ServletRuntime} implementation appropriate for the current Servlet runtime environment.
      */
     protected ServletRuntime getServletRuntime(ServletRequest request) {
-        // It's ok that this isn't synchronized - this logic is idempotent and if it's executed a few extra times
-        //      due to concurrent requests when the service first starts up it won't hurt anything.
-        if (servletRuntime == null) {
-            servletRuntime = ServletRuntime.determineServletRuntime(request.getClass(), ASYNC_LISTENER_CLASSNAME);
-        }
-
-        return servletRuntime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -385,7 +262,7 @@ public class RequestTracingFilter implements Filter {
      * ServletRuntime} returned by {@link #getServletRuntime(ServletRequest)}.
      */
     protected boolean isAsyncRequest(HttpServletRequest request) {
-        return getServletRuntime(request).isAsyncRequest(request);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -405,16 +282,8 @@ public class RequestTracingFilter implements Filter {
      * @param tagAndNamingAdapter The {@link HttpTagAndSpanNamingAdapter} that should be used by
      * {@code tagAndNamingStrategy} for final span name and tagging.
      */
-    protected void setupTracingCompletionWhenAsyncRequestCompletes(
-        HttpServletRequest asyncRequest,
-        HttpServletResponse asyncResponse,
-        TracingState originalRequestTracingState,
-        HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> tagAndNamingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpServletRequest,HttpServletResponse> tagAndNamingAdapter
-    ) {
-        getServletRuntime(asyncRequest).setupTracingCompletionWhenAsyncRequestCompletes(
-            asyncRequest, asyncResponse, originalRequestTracingState, tagAndNamingStrategy, tagAndNamingAdapter
-        );
+    protected void setupTracingCompletionWhenAsyncRequestCompletes(HttpServletRequest asyncRequest, HttpServletResponse asyncResponse, TracingState originalRequestTracingState, HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> tagAndNamingAdapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -424,18 +293,7 @@ public class RequestTracingFilter implements Filter {
      * May return null or empty list if there are no specified user ID header keys.
      */
     protected List<String> initializeUserIdHeaderKeys(FilterConfig filterConfig) {
-        String userIdHeaderKeysListString = filterConfig.getInitParameter(USER_ID_HEADER_KEYS_LIST_INIT_PARAM_NAME);
-        if (userIdHeaderKeysListString != null) {
-            List<String> parsedList = new ArrayList<>();
-            for (String headerKey : userIdHeaderKeysListString.split(",")) {
-                String trimmedHeaderKey = headerKey.trim();
-                if (trimmedHeaderKey.length() > 0)
-                    parsedList.add(trimmedHeaderKey);
-            }
-            return Collections.unmodifiableList(parsedList);
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -444,16 +302,8 @@ public class RequestTracingFilter implements Filter {
      * {@link #getTagStrategyFromName(String)}, and uses {@link #getDefaultTagStrategy()} as a last resort if
      * {@link #getTagStrategyFromName(String)} throws an exception.
      */
-    protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> initializeTagAndNamingStrategy(
-        FilterConfig filterConfig
-    ) {
-        String tagStrategyString = filterConfig.getInitParameter(TAG_AND_SPAN_NAMING_STRATEGY_INIT_PARAM_NAME);
-        try {
-            return getTagStrategyFromName(tagStrategyString);
-        } catch(Throwable t) {
-            logger.warn("Unable to match tagging strategy " + tagStrategyString + ". Using default Zipkin strategy", t);
-            return getDefaultTagStrategy();
-        }
+    protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> initializeTagAndNamingStrategy(FilterConfig filterConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -462,19 +312,8 @@ public class RequestTracingFilter implements Filter {
      * {@link #getTagAdapterFromName(String)}, and uses {@link #getDefaultTagAdapter()} as a last resort if
      * {@link #getTagAdapterFromName(String)} throws an exception.
      */
-    protected HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> initializeTagAndNamingAdapter(
-        FilterConfig filterConfig
-    ) {
-        String tagAdapterString = filterConfig.getInitParameter(TAG_AND_SPAN_NAMING_ADAPTER_INIT_PARAM_NAME);
-        try {
-            return getTagAdapterFromName(tagAdapterString);
-        } catch(Throwable t) {
-            logger.warn(
-                "Unable to match tagging adapter " + tagAdapterString + ". Using default ServletRequestTagAdapter",
-                t
-            );
-            return getDefaultTagAdapter();
-        }
+    protected HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> initializeTagAndNamingAdapter(FilterConfig filterConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -507,25 +346,8 @@ public class RequestTracingFilter implements Filter {
      * @return The {@link HttpTagAndSpanNamingStrategy} that should be used by this instance.
      */
     @SuppressWarnings("unchecked")
-    protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getTagStrategyFromName(
-        String strategyName
-    ) throws ClassNotFoundException, IllegalAccessException, InstantiationException, ClassCastException {
-        // Default is the Zipkin strategy
-        if (StringUtils.isBlank(strategyName) || "zipkin".equalsIgnoreCase(strategyName)) {
-            return getZipkinHttpTagStrategy();
-        }
-
-        if("opentracing".equalsIgnoreCase(strategyName)) {
-            return getOpenTracingHttpTagStrategy();
-        }
-
-        if("none".equalsIgnoreCase(strategyName) || "noop".equalsIgnoreCase(strategyName)) {
-            return getNoOpTagStrategy();
-        }
-
-        // At this point there was no short-name match. Try instantiating it by classname.
-        return (HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse>)
-            Class.forName(strategyName).newInstance();
+    protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getTagStrategyFromName(String strategyName) throws ClassNotFoundException, IllegalAccessException, InstantiationException, ClassCastException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -548,45 +370,36 @@ public class RequestTracingFilter implements Filter {
      * @return The {@link HttpTagAndSpanNamingAdapter} that should be used by this instance.
      */
     @SuppressWarnings("unchecked")
-    protected HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> getTagAdapterFromName(
-        String adapterName
-    ) throws ClassNotFoundException, IllegalAccessException, InstantiationException {
-        // Default is the ServletRequestTagAdapter
-        if (StringUtils.isBlank(adapterName)) {
-            return getDefaultTagAdapter();
-        }
-
-        // There are no shortnames for the adapter like there are for strategy. Try instantiating by classname
-        return (HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse>)
-            Class.forName(adapterName).newInstance();
+    protected HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> getTagAdapterFromName(String adapterName) throws ClassNotFoundException, IllegalAccessException, InstantiationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return {@link ZipkinHttpTagStrategy#getDefaultInstance()}.
      */
     protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getZipkinHttpTagStrategy() {
-        return ZipkinHttpTagStrategy.getDefaultInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return {@link OpenTracingHttpTagStrategy#getDefaultInstance()}.
      */
     protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getOpenTracingHttpTagStrategy() {
-        return OpenTracingHttpTagStrategy.getDefaultInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return {@link NoOpHttpTagStrategy#getDefaultInstance()}.
      */
     protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getNoOpTagStrategy() {
-        return NoOpHttpTagStrategy.getDefaultInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return {@link #getZipkinHttpTagStrategy()} (i.e. the default tag and naming strategy is the Zipkin tag strategy).
      */
     protected HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> getDefaultTagStrategy() {
-        return getZipkinHttpTagStrategy();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -594,7 +407,6 @@ public class RequestTracingFilter implements Filter {
      * {@link ServletRequestTagAdapter}).
      */
     protected HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> getDefaultTagAdapter() {
-        return ServletRequestTagAdapter.getDefaultInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

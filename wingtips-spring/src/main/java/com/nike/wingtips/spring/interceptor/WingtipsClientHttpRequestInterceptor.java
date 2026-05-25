@@ -13,7 +13,6 @@ import com.nike.wingtips.tags.HttpTagAndSpanNamingStrategy;
 import com.nike.wingtips.tags.NoOpHttpTagAdapter;
 import com.nike.wingtips.tags.NoOpHttpTagStrategy;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
-
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpMessage;
 import org.springframework.http.HttpRequest;
@@ -21,9 +20,7 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.web.client.RestTemplate;
-
 import java.io.IOException;
-
 import static com.nike.wingtips.spring.util.WingtipsSpringUtil.getRequestMethodAsString;
 import static com.nike.wingtips.spring.util.WingtipsSpringUtil.propagateTracingHeaders;
 
@@ -64,15 +61,17 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      * subspan which will be started immediately before the call and completed as soon as the call completes.
      */
     protected final boolean surroundCallsWithSubspan;
+
     /**
      * Controls span naming and tagging when {@link #surroundCallsWithSubspan} is true.
      */
     protected final HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy;
+
     /**
      * Used by {@link #tagAndNamingStrategy} for span naming and tagging when {@link #surroundCallsWithSubspan} is true.
      */
     protected final HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter;
-    
+
     /**
      * Default constructor - sets {@link #surroundCallsWithSubspan} to true, and uses the default
      * {@link HttpTagAndSpanNamingStrategy} and {@link HttpTagAndSpanNamingAdapter} ({@link ZipkinHttpTagStrategy} and
@@ -86,22 +85,18 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      * Constructor that lets you choose whether downstream calls will be surrounded with a subspan. The default
      * {@link HttpTagAndSpanNamingStrategy} and {@link HttpTagAndSpanNamingAdapter} will be used
      * ({@link ZipkinHttpTagStrategy} and {@link SpringHttpClientTagAdapter}).
-     * 
+     *
      * @param surroundCallsWithSubspan pass in true to have downstream calls surrounded with a new span, false to only
      * propagate the current span's info downstream (no subspan).
      */
     public WingtipsClientHttpRequestInterceptor(boolean surroundCallsWithSubspan) {
-        this(
-            surroundCallsWithSubspan,
-            ZipkinHttpTagStrategy.<HttpRequest, ClientHttpResponse>getDefaultInstance(),
-            SpringHttpClientTagAdapter.getDefaultInstance()
-        );
+        this(surroundCallsWithSubspan, ZipkinHttpTagStrategy.<HttpRequest, ClientHttpResponse>getDefaultInstance(), SpringHttpClientTagAdapter.getDefaultInstance());
     }
 
     /**
      * Constructor that lets you choose whether downstream calls will be surrounded with a subspan and supply the relevant tag strategy
      * for the subspan.
-     * 
+     *
      * @param surroundCallsWithSubspan pass in true to have downstream calls surrounded with a new span, false to only
      * propagate the current span's info downstream (no subspan).
      * @param tagAndNamingStrategy The span tag and naming strategy to use - cannot be null. If you really want no
@@ -109,41 +104,21 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      * @param tagAndNamingAdapter The tag and naming adapter to use - cannot be null. If you really want no tag and
      * naming adapter, then pass in {@link NoOpHttpTagAdapter#getDefaultInstance()}.
      */
-    public WingtipsClientHttpRequestInterceptor(
-        boolean surroundCallsWithSubspan,
-        HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter
-    ) {
+    public WingtipsClientHttpRequestInterceptor(boolean surroundCallsWithSubspan, HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter) {
         if (tagAndNamingStrategy == null) {
-            throw new IllegalArgumentException(
-                "tagAndNamingStrategy cannot be null - if you really want no strategy, use NoOpHttpTagStrategy"
-            );
+            throw new IllegalArgumentException("tagAndNamingStrategy cannot be null - if you really want no strategy, use NoOpHttpTagStrategy");
         }
-
         if (tagAndNamingAdapter == null) {
-            throw new IllegalArgumentException(
-                "tagAndNamingAdapter cannot be null - if you really want no adapter, use NoOpHttpTagAdapter"
-            );
+            throw new IllegalArgumentException("tagAndNamingAdapter cannot be null - if you really want no adapter, use NoOpHttpTagAdapter");
         }
-        
         this.surroundCallsWithSubspan = surroundCallsWithSubspan;
         this.tagAndNamingStrategy = tagAndNamingStrategy;
         this.tagAndNamingAdapter = tagAndNamingAdapter;
     }
-    
+
     @Override
-    public ClientHttpResponse intercept(
-        HttpRequest request, byte[] body, ClientHttpRequestExecution execution
-    ) throws IOException {
-        // We need to wrap the request with HttpRequestWrapperWithModifiableHeaders so that tracing info can be
-        //      propagated on the headers.
-        HttpRequestWrapperWithModifiableHeaders wrapperRequest = new HttpRequestWrapperWithModifiableHeaders(request);
-
-        if (surroundCallsWithSubspan) {
-            return createNewSpanAndExecuteRequest(wrapperRequest, body, execution);
-        }
-
-        return propagateTracingHeadersAndExecuteRequest(wrapperRequest, body, execution);
+    public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -153,13 +128,8 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      *
      * @return The result of calling {@link ClientHttpRequestExecution#execute(HttpRequest, byte[])}.
      */
-    protected ClientHttpResponse propagateTracingHeadersAndExecuteRequest(
-        HttpRequestWrapperWithModifiableHeaders wrapperRequest, byte[] body, ClientHttpRequestExecution execution
-    ) throws IOException {
-        propagateTracingHeaders(wrapperRequest, Tracer.getInstance().getCurrentSpan());
-        
-        // Execute the request/interceptor chain.
-        return execution.execute(wrapperRequest, body);
+    protected ClientHttpResponse propagateTracingHeadersAndExecuteRequest(HttpRequestWrapperWithModifiableHeaders wrapperRequest, byte[] body, ClientHttpRequestExecution execution) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -173,40 +143,8 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      * ClientHttpRequestExecution)} after surrounding the request with a subspan (or new trace if no current span
      * exists).
      */
-    protected ClientHttpResponse createNewSpanAndExecuteRequest(
-        HttpRequestWrapperWithModifiableHeaders wrapperRequest, byte[] body, ClientHttpRequestExecution execution
-    ) throws IOException {
-        // Will start a new trace if necessary, or a subspan if a trace is already in progress.
-        Span spanAroundCall = Tracer.getInstance().startSpanInCurrentContext(
-            getSubspanSpanName(wrapperRequest, tagAndNamingStrategy, tagAndNamingAdapter),
-            SpanPurpose.CLIENT
-        );
-
-        Throwable errorForTagging = null;
-        ClientHttpResponse response = null;
-        try {
-            tagAndNamingStrategy.handleRequestTagging(spanAroundCall, wrapperRequest, tagAndNamingAdapter);
-            response = propagateTracingHeadersAndExecuteRequest(wrapperRequest, body, execution);
-
-            return response;
-        } catch(Throwable exception) {
-            errorForTagging = exception;
-            throw exception;
-        }
-        finally {
-            try {
-                // Handle response/error tagging and final span name.
-                tagAndNamingStrategy.handleResponseTaggingAndFinalSpanName(
-                    spanAroundCall, wrapperRequest, response, errorForTagging, tagAndNamingAdapter
-                );
-            }
-            finally {
-                // Span.close() contains the span-finishing logic we want - if the spanAroundCall was an overall span
-                //      (new trace) then tracer.completeRequestSpan() will be called, otherwise it's a subspan and
-                //      tracer.completeSubSpan() will be called.
-                spanAroundCall.close();
-            }
-        }
+    protected ClientHttpResponse createNewSpanAndExecuteRequest(HttpRequestWrapperWithModifiableHeaders wrapperRequest, byte[] body, ClientHttpRequestExecution execution) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -221,21 +159,8 @@ public class WingtipsClientHttpRequestInterceptor implements ClientHttpRequestIn
      * @param adapter The {@link HttpTagAndSpanNamingAdapter} being used.
      * @return The name that should be used for the subspan surrounding the call.
      */
-    protected @NotNull String getSubspanSpanName(
-        @NotNull HttpRequest request,
-        @NotNull HttpTagAndSpanNamingStrategy<HttpRequest, ?> namingStrategy,
-        @NotNull HttpTagAndSpanNamingAdapter<HttpRequest, ?> adapter
-    ) {
-        // Try the naming strategy first.
-        String subspanNameFromStrategy = namingStrategy.getInitialSpanName(request, adapter);
-
-        if (StringUtils.isNotBlank(subspanNameFromStrategy)) {
-            return subspanNameFromStrategy;
-        }
-
-        // The naming strategy didn't have anything for us. Fall back to something reasonable.
-        return HttpRequestTracingUtils.getFallbackSpanNameForHttpRequest(
-            "resttemplate_downstream_call", getRequestMethodAsString(request.getMethod())
-        );
+    @NotNull
+    protected String getSubspanSpanName(@NotNull HttpRequest request, @NotNull HttpTagAndSpanNamingStrategy<HttpRequest, ?> namingStrategy, @NotNull HttpTagAndSpanNamingAdapter<HttpRequest, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

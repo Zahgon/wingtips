@@ -2,7 +2,6 @@ package com.nike.wingtips.util.spantagger;
 
 import com.nike.wingtips.Span;
 import com.nike.wingtips.tags.KnownZipkinTags;
-
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -13,9 +12,6 @@ public class DefaultErrorSpanTagger implements ErrorSpanTagger {
 
     @Override
     public void tagSpanForError(@NotNull Span span, @NotNull Throwable error) {
-        //noinspection ConstantConditions
-        if (span != null && error != null) {
-            span.putTag(KnownZipkinTags.ERROR, error.toString());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

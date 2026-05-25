@@ -7,13 +7,11 @@ import com.nike.wingtips.sampling.RootSpanSamplingStrategy;
 import com.nike.wingtips.sampling.SampleAllTheThingsStrategy;
 import com.nike.wingtips.util.TracerManagedSpanStatus;
 import com.nike.wingtips.util.TracingState;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
@@ -23,7 +21,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
-
 import static com.nike.wingtips.http.HttpRequestTracingUtils.CHILD_OF_SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY;
 
 /**
@@ -149,6 +146,7 @@ public class Tracer {
      * call {@link #setSpanLoggingRepresentation(SpanLoggingRepresentation)}.
      */
     public enum SpanLoggingRepresentation {
+
         /**
          * Causes spans to be output in the logs using {@link Span#toJSON()}.
          */
@@ -164,6 +162,7 @@ public class Tracer {
      * works with spans.
      */
     public enum SpanFieldForLoggerMdc {
+
         /**
          * MDC key for storing the current span's {@link Span#getTraceId()}.
          */
@@ -198,27 +197,20 @@ public class Tracer {
          * @param span The span to grab the value from.
          * @return The string from the given span associated with this {@link SpanFieldForLoggerMdc}.
          */
-        public @Nullable String getMdcValueForSpan(@NotNull Span span) {
-            switch (this) {
-                case TRACE_ID:
-                    return span.getTraceId();
-                case SPAN_ID:
-                    return span.getSpanId();
-                case PARENT_SPAN_ID:
-                    return span.getParentSpanId();
-                case FULL_SPAN_JSON:
-                    return span.toJSON();
-                default:
-                    throw new IllegalStateException("Unhandled SpanFieldForLoggerMdc type: " + this);
-            }
+        @Nullable
+        public String getMdcValueForSpan(@NotNull Span span) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final String VALID_WINGTIPS_SPAN_LOGGER_NAME = "VALID_WINGTIPS_SPANS";
+
     private static final String INVALID_WINGTIPS_SPAN_LOGGER_NAME = "INVALID_WINGTIPS_SPANS";
 
     private static final Logger classLogger = LoggerFactory.getLogger(Tracer.class);
+
     private static final Logger validSpanLogger = LoggerFactory.getLogger(VALID_WINGTIPS_SPAN_LOGGER_NAME);
+
     private static final Logger invalidSpanLogger = LoggerFactory.getLogger(INVALID_WINGTIPS_SPAN_LOGGER_NAME);
 
     /**
@@ -230,7 +222,6 @@ public class Tracer {
      * The singleton instance for this class.
      */
     private static final Tracer INSTANCE = new Tracer();
-
 
     /**
      * The sampling strategy this instance will use. Default to sampling everything. Never allow this field to be set to null.
@@ -254,18 +245,19 @@ public class Tracer {
      * The set of span fields that should be put into and taken out of the logger {@link MDC} as {@link Tracer} works
      * with spans.
      */
-    private SpanFieldForLoggerMdc[] spanFieldsForLoggerMdc =
-        new SpanFieldForLoggerMdc[]{ SpanFieldForLoggerMdc.TRACE_ID };
-    private Set<SpanFieldForLoggerMdc> cachedUnmodifiableSpanFieldsForLoggerMdc =
-        Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(spanFieldsForLoggerMdc)));
+    private SpanFieldForLoggerMdc[] spanFieldsForLoggerMdc = new SpanFieldForLoggerMdc[] { SpanFieldForLoggerMdc.TRACE_ID };
 
-    private Tracer() { /* Intentionally private to enforce singleton pattern. */ }
+    private Set<SpanFieldForLoggerMdc> cachedUnmodifiableSpanFieldsForLoggerMdc = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(spanFieldsForLoggerMdc)));
+
+    private Tracer() {
+        /* Intentionally private to enforce singleton pattern. */
+    }
 
     /**
      * @return The singleton instance of this class.
      */
     public static Tracer getInstance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -276,9 +268,7 @@ public class Tracer {
      * In any case as a caller you don't have to care - you'll just get the {@link Span} appropriate for the caller, or null if one hasn't been set up yet.
      */
     public Span getCurrentSpan() {
-        Deque<Span> spanStack = currentSpanStackThreadLocal.get();
-
-        return (spanStack == null) ? null : spanStack.peek();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -298,7 +288,7 @@ public class Tracer {
      * @return The new span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     public Span startRequestWithRootSpan(String spanName) {
-        return startRequestWithRootSpan(spanName, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -316,9 +306,7 @@ public class Tracer {
      * @return The new span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     public Span startRequestWithRootSpan(String spanName, String userId) {
-        boolean sampleable = isNextRootSpanSampleable();
-        String traceId = TraceAndSpanIdGenerator.generateId();
-        return doNewRequestSpan(traceId, null, spanName, sampleable, userId, SpanPurpose.SERVER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -336,28 +324,7 @@ public class Tracer {
      * @return The new child span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     public Span startRequestWithChildSpan(Span parentSpan, String childSpanName) {
-        if (parentSpan == null) {
-            throw new IllegalArgumentException("parentSpan cannot be null. " +
-                            "If you don't have a parent span then you should call one of the startRequestWithRootSpan(...) methods instead.");
-        }
-
-        String parentIdForChildSpan = parentSpan.getSpanId();
-        boolean addBadParentIdIndicatorTag = false;
-        if (HttpRequestTracingUtils.hasInvalidSpanIdBecauseCallerDidNotSendOne(parentSpan)) {
-            parentIdForChildSpan = null;
-            addBadParentIdIndicatorTag = true;
-        }
-
-        Span result = startRequestWithSpanInfo(
-            parentSpan.getTraceId(), parentIdForChildSpan, childSpanName, parentSpan.isSampleable(),
-            parentSpan.getUserId(), SpanPurpose.SERVER
-        );
-
-        if (addBadParentIdIndicatorTag) {
-            result.putTag(CHILD_OF_SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY, "true");
-        }
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -383,7 +350,7 @@ public class Tracer {
      * @return The new span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     public Span startRequestWithSpanInfo(String traceId, String parentSpanId, String newSpanName, boolean sampleable, String userId, SpanPurpose spanPurpose) {
-        return doNewRequestSpan(traceId, parentSpanId, newSpanName, sampleable, userId, spanPurpose);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -402,25 +369,7 @@ public class Tracer {
      * @return The new child sub-span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     public Span startSubSpan(String spanName, SpanPurpose spanPurpose) {
-        Span parentSpan = getCurrentSpan();
-        if (parentSpan == null) {
-            classLogger.error(
-                    "WINGTIPS USAGE ERROR - Expected getCurrentSpan() to return a span for use as a parent for a new child sub-span but null was returned instead. This probably " +
-                    "means the request's overall span was never started. The child sub-span will still be started without any parent. wingtips_usage_error=true bad_span_stack=true",
-                    new Exception("Stack trace for debugging purposes")
-            );
-        }
-
-        Span childSpan = (parentSpan != null)
-                ? parentSpan.generateChildSpan(spanName, spanPurpose)
-                : Span.generateRootSpanForNewTrace(spanName, spanPurpose).withSampleable(isNextRootSpanSampleable()).build();
-
-        pushSpanOntoCurrentSpanStack(childSpan);
-
-        notifySpanStarted(childSpan);
-        notifyIfSpanSampled(childSpan);
-
-        return childSpan;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -463,14 +412,7 @@ public class Tracer {
      * javadoc - abusing this method can lead to broken tracing without any errors showing up in the logs.
      */
     public Span startSpanInCurrentContext(String spanName) {
-        // If the current span stack is empty, then we start a new overall request span.
-        //      Otherwise we start a subspan.
-        if (getCurrentSpanStackSize() == 0) {
-            return startRequestWithRootSpan(spanName);
-        }
-        else {
-            return startSubSpan(spanName, SpanPurpose.LOCAL_ONLY);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -515,15 +457,7 @@ public class Tracer {
      * javadoc - abusing this method can lead to broken tracing without any errors showing up in the logs.
      */
     public Span startSpanInCurrentContext(String spanName, SpanPurpose spanPurpose) {
-        // If the current span stack is empty, then we start a new overall request span. Otherwise we start a subspan.
-        //      In either case, honor the passed-in spanPurpose.
-        if (getCurrentSpanStackSize() == 0) {
-            boolean sampleable = isNextRootSpanSampleable();
-            return startRequestWithSpanInfo(null, null, spanName, sampleable, null, spanPurpose);
-        }
-        else {
-            return startSubSpan(spanName, spanPurpose);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -545,24 +479,7 @@ public class Tracer {
      * @return The new span (which is now also the current one that will be returned by {@link #getCurrentSpan()}).
      */
     protected Span doNewRequestSpan(String traceId, String parentSpanId, String newSpanName, boolean sampleable, String userId, SpanPurpose spanPurpose) {
-        if (newSpanName == null)
-            throw new IllegalArgumentException("spanName cannot be null");
-
-        Span span = Span
-            .newBuilder(newSpanName, spanPurpose)
-            .withTraceId(traceId)
-            .withParentSpanId(parentSpanId)
-            .withSampleable(sampleable)
-            .withUserId(userId)
-            .build();
-
-        // Since this is a "starting from scratch/new request" call we clear out and restart the current span stack even if it already had something in it.
-        startNewSpanStack(span);
-
-        notifySpanStarted(span);
-        notifyIfSpanSampled(span);
-
-        return span;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -572,41 +489,14 @@ public class Tracer {
      * to push the {@code firstEntry} onto the clean stack so it can handle the MDC and debug logging, etc.
      */
     protected void startNewSpanStack(Span firstEntry) {
-        // Log an error if we don't have a null/empty existing stack.
-        Deque<Span> existingStack = currentSpanStackThreadLocal.get();
-        if (existingStack != null && !existingStack.isEmpty()) {
-            boolean first = true;
-            StringBuilder lostTraceIds = new StringBuilder();
-            for (Span span : existingStack) {
-                if (!first)
-                    lostTraceIds.append(',');
-                lostTraceIds.append(span.getTraceId());
-                first = false;
-            }
-            classLogger.error("WINGTIPS USAGE ERROR - We were asked to start a new span stack (i.e. new request) but there was a stack already on this thread with {} old spans. " +
-                    "This probably means completeRequestSpan() was not called on the previous request this thread handled. The old spans will be cleared out " +
-                    "and lost. wingtips_usage_error=true, dirty_span_stack=true, lost_trace_ids={}",
-                    existingStack.size(), lostTraceIds.toString(), new Exception("Stack trace for debugging purposes")
-            );
-
-        }
-
-        currentSpanStackThreadLocal.set(new LinkedList<Span>());
-        pushSpanOntoCurrentSpanStack(firstEntry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Uses {@link #spanLoggingRepresentation} to decide how to serialize the given span, and then returns the result of the serialization.
      */
     protected String serializeSpanToDesiredStringRepresentation(Span span) {
-        switch(spanLoggingRepresentation) {
-            case JSON:
-                return span.toJSON();
-            case KEY_VALUE:
-                return span.toKeyValueString();
-            default:
-                throw new IllegalStateException("Unknown span logging representation type: " + spanLoggingRepresentation);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -614,19 +504,7 @@ public class Tracer {
      * {@link org.slf4j.MDC} so it is available there.
      */
     protected void pushSpanOntoCurrentSpanStack(Span pushMe) {
-        Deque<Span> currentStack = currentSpanStackThreadLocal.get();
-        if (currentStack == null) {
-            currentStack = new LinkedList<>();
-            currentSpanStackThreadLocal.set(currentStack);
-        }
-
-        currentStack.push(pushMe);
-        configureMDC(pushMe);
-        // We don't want to call serializeSpanToDesiredStringRepresentation(...) unless absolutely necessary, so check
-        //      that debug logging is enabled before making the classLogger.debug(...) call.
-        if (classLogger.isDebugEnabled()) {
-            classLogger.debug("** starting sample for span {}", serializeSpanToDesiredStringRepresentation(pushMe));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -639,43 +517,7 @@ public class Tracer {
      * details on what went wrong.
      */
     public void completeRequestSpan() {
-        Deque<Span> currentSpanStack = currentSpanStackThreadLocal.get();
-        if (currentSpanStack != null) {
-            // Keep track of data as we go in case we need to output an error (we should only have 1 span in the stack)
-            int originalSize = currentSpanStack.size();
-            StringBuilder badTraceIds = new StringBuilder();
-
-            while (!currentSpanStack.isEmpty()) {
-                // Get the next span on the stack.
-                Span span = currentSpanStack.pop();
-
-                // Check if it's a "bad" span (i.e. not the last).
-                boolean isBadSpan = false;
-                if (!currentSpanStack.isEmpty()) {
-                    // There's still at least one more span, so this one is "bad".
-                    isBadSpan = true;
-                    if (badTraceIds.length() > 0)
-                        badTraceIds.append(',');
-                    badTraceIds.append(span.getTraceId());
-                }
-
-                completeAndLogSpan(span, isBadSpan);
-            }
-
-            // Output an error message if we had any bad spans.
-            if (originalSize > 1) {
-                classLogger.error(
-                        "WINGTIPS USAGE ERROR - We were asked to fully complete a request span (i.e. end of the request) but there was more than one span on this thread's stack (" +
-                        "{} total spans when there should only be one). This probably means completeSubSpan() was not called on child sub-span(s) this thread " +
-                        "generated - they should always be in finally clauses or otherwise guaranteed to complete. The bad child sub-spans were logged but the total " +
-                        "time spent on the bad child sub-spans will not be correct. wingtips_usage_error=true, dirty_span_stack=true, bad_subspan_trace_ids={}",
-                        originalSize, badTraceIds.toString(), new Exception("Stack trace for debugging purposes")
-                );
-            }
-        }
-
-        currentSpanStackThreadLocal.remove();
-        unconfigureMDC();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -687,25 +529,7 @@ public class Tracer {
      * this method will log an error and do nothing.
      */
     public void completeSubSpan() {
-        Deque<Span> currentSpanStack = currentSpanStackThreadLocal.get();
-        if (currentSpanStack == null || currentSpanStack.size() < 2) {
-            int stackSize = (currentSpanStack == null) ? 0 : currentSpanStack.size();
-            classLogger.error(
-                    "WINGTIPS USAGE ERROR - Expected to find a child sub-span on the stack to complete, but the span stack was size {} instead (there should be at least 2 for " +
-                    "this method to be able to find a child sub-span). wingtips_usage_error=true, bad_span_stack=true",
-                    stackSize, new Exception("Stack trace for debugging purposes")
-            );
-            // Nothing to do
-            return;
-        }
-
-        // We have at least two spans. Pop off the child sub-span and complete/log it.
-        Span subSpan = currentSpanStack.pop();
-        completeAndLogSpan(subSpan, false);
-
-        // Now configure the MDC with the new current span.
-        //noinspection ConstantConditions
-        configureMDC(currentSpanStack.peek());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -720,38 +544,7 @@ public class Tracer {
      * @see TracerManagedSpanStatus
      */
     public TracerManagedSpanStatus getCurrentManagedStatusForSpan(Span span) {
-        // See if this span is the current span.
-        if (span.equals(getCurrentSpan())) {
-            // This is the current span. It is therefore managed. Now we just need to see if it's the root span or
-            //      a subspan. If the span stack size is 1 then it's the root span, otherwise it's a subspan.
-            if (getCurrentSpanStackSize() == 1) {
-                // It's the root span.
-                return TracerManagedSpanStatus.MANAGED_CURRENT_ROOT_SPAN;
-            }
-            else {
-                // It's a subspan.
-                return TracerManagedSpanStatus.MANAGED_CURRENT_SUB_SPAN;
-            }
-        }
-        else {
-            // This is not the current span - find out if it's managed or unmanaged.
-            Deque<Span> currentSpanStack = currentSpanStackThreadLocal.get();
-            if (currentSpanStack != null && currentSpanStack.contains(span)) {
-                // It's on the stack, therefore it's managed. Now we just need to find out if it's the root span or not.
-                if (span.equals(currentSpanStack.peekLast())) {
-                    // It is the root span.
-                    return TracerManagedSpanStatus.MANAGED_NON_CURRENT_ROOT_SPAN;
-                }
-                else {
-                    // It is a subspan.
-                    return TracerManagedSpanStatus.MANAGED_NON_CURRENT_SUB_SPAN;
-                }
-            }
-            else {
-                // This span is not in Tracer's current span stack at all, therefore it is unmanaged.
-                return TracerManagedSpanStatus.UNMANAGED_SPAN;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -793,55 +586,7 @@ public class Tracer {
      * <p>NOTE: This is intentionally package-scoped. Only {@link Span#close()} should ever call this method.
      */
     void handleSpanCloseMethod(Span span) {
-        // See if this span has already been completed - if so then this method should not have been called.
-        if (span.isCompleted()) {
-            classLogger.debug(
-                "POSSIBLE WINGTIPS USAGE ERROR - An attempt was made to close() a span that was already completed. "
-                + "This call to Span.close() will be ignored. "
-                + "possible_wingtips_usage_error=true, already_completed_span=true, trace_id={}, span_id={}",
-                span.getTraceId(), span.getSpanId()
-            );
-            return;
-        }
-
-        // What we do next depends on the span's TracerManagedSpanStatus state.
-        TracerManagedSpanStatus currentManagedState = getCurrentManagedStatusForSpan(span);
-        switch(currentManagedState) {
-            case MANAGED_CURRENT_ROOT_SPAN:
-                // This is the current span, and it's the root span. Complete it as the overall request span.
-                completeRequestSpan();
-                break;
-            case MANAGED_CURRENT_SUB_SPAN:
-                // This is the current span, and it's a subspan. Complete it as a subspan.
-                completeSubSpan();
-                break;
-            case MANAGED_NON_CURRENT_ROOT_SPAN: //intentional fall-through
-            case MANAGED_NON_CURRENT_SUB_SPAN:
-                // This span is one being managed by Tracer but it's not the current one, therefore this is an invalid
-                //      wingtips usage situation.
-                classLogger.error(
-                    "WINGTIPS USAGE ERROR - An attempt was made to close() a Tracer-managed span that was not the "
-                    + "current span. This span will be completed as an invalid span but Tracer's current span stack "
-                    + "and the current MDC info will be left alone. "
-                    + "wingtips_usage_error=true, closed_non_current_span=true, trace_id={}, span_id={}",
-                    span.getTraceId(), span.getSpanId(), new Exception("Stack trace for debugging purposes")
-                );
-                completeAndLogSpan(span, true);
-                break;
-            case UNMANAGED_SPAN:
-                // This span is not in Tracer's current span stack at all. Assume that this span is managed outside
-                //      Tracer and that this call is intentional (not an error).
-                classLogger.debug(
-                    "A Span.close() call was made on a span not managed by Tracer. This is assumed to be intentional, "
-                    + "but might indicate an error depending on how your application works. "
-                    + "trace_id={}, span_id={}",
-                    span.getTraceId(), span.getSpanId()
-                );
-                completeAndLogSpan(span, false);
-                break;
-            default:
-                throw new IllegalStateException("Unhandled TracerManagedSpanStatus type: " + currentManagedState.name());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -853,69 +598,28 @@ public class Tracer {
      *                                    when it was supposed to have been completed), pass in false if the span's timing info is good. This affects how the span is logged.
      */
     protected void completeAndLogSpan(Span span, boolean containsIncorrectTimingInfo) {
-        // Call span.complete(), and keep track of whether our call completed it (in case it was previously completed).
-        boolean thisCallCompletedTheSpan = span.complete();
-
-        if (!thisCallCompletedTheSpan) {
-            // The span was completed previously (or simultaneously by another thread). We didn't complete the span,
-            //      so we shouldn't do any notifications or logging. This *can* indicate an error in Wingtips usage,
-            //      but there are some use cases where it can happen legitimately. So we'll log a debug warning.
-            classLogger.debug(
-                "POSSIBLE WINGTIPS USAGE ERROR - An attempt was made to complete a span that was already completed. "
-                + "This call will be ignored. "
-                + "possible_wingtips_usage_error=true, already_completed_span=true, trace_id={}, span_id={}",
-                span.getTraceId(), span.getSpanId()
-            );
-            return;
-        }
-
-        // Notify listeners after completion but before logging to allow listeners to do final span modifications and
-        //      have them be reflected in the log message (e.g. change span name, add tags/annotations, etc).
-        notifySpanCompleted(span);
-
-        // Log the span if it was sampleable.
-        if (span.isSampleable()) {
-            String infoTag = containsIncorrectTimingInfo ? "[INCORRECT_TIMING] " : "";
-            Logger loggerToUse = containsIncorrectTimingInfo ? invalidSpanLogger : validSpanLogger;
-            // Only attempt to log if loggerToUse.isInfoEnabled() returns true, so that we don't incur the cost of
-            //      serialization via serializeSpanToDesiredStringRepresentation(span) unless it will actually get used.
-            //      This will save CPU if the application has turned off logging in their logger config, but
-            //      otherwise allowed Wingtips to function normally.
-            if (loggerToUse.isInfoEnabled()) {
-                loggerToUse.info(
-                    "{}[DISTRIBUTED_TRACING] {}", infoTag, serializeSpanToDesiredStringRepresentation(span)
-                );
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Sets the span variables on the MDC context.
      */
     protected void configureMDC(@NotNull Span span) {
-        for (SpanFieldForLoggerMdc mdcField : this.spanFieldsForLoggerMdc) {
-            MDC.put(mdcField.mdcKey, mdcField.getMdcValueForSpan(span));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Removes the MDC parameters.
      */
     protected void unconfigureMDC() {
-        for (SpanFieldForLoggerMdc mdcField : this.spanFieldsForLoggerMdc) {
-            MDC.remove(mdcField.mdcKey);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Allows you to set the {@link #rootSpanSamplingStrategy} used by this instance. This will throw an {@link IllegalArgumentException} if you pass in null.
      */
     public void setRootSpanSamplingStrategy(RootSpanSamplingStrategy strategy) {
-        if (strategy == null)
-            throw new IllegalArgumentException("RootSpanSamplingStrategy cannot be null");
-
-        this.rootSpanSamplingStrategy = strategy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -928,7 +632,7 @@ public class Tracer {
      * @return true when the next root span should be sampled, false otherwise.
      */
     protected boolean isNextRootSpanSampleable() {
-        return rootSpanSamplingStrategy.isNextRootSpanSampleable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -939,9 +643,7 @@ public class Tracer {
      * separate from the application worker threads.
      */
     public void addSpanLifecycleListener(SpanLifecycleListener listener) {
-        if (listener != null) {
-            this.spanLifecycleListeners.add(listener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -954,20 +656,14 @@ public class Tracer {
      * separate from the application worker threads.
      */
     public void addSpanLifecycleListenerFirst(SpanLifecycleListener listener) {
-        if (listener != null) {
-            this.spanLifecycleListeners.add(0, listener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns the value of calling {@link java.util.List#remove(Object)} on {@link #spanLifecycleListeners}.
      */
     public boolean removeSpanLifecycleListener(SpanLifecycleListener listener) {
-        //noinspection SimplifiableIfStatement
-        if (listener == null)
-            return false;
-
-        return this.spanLifecycleListeners.remove(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -975,7 +671,7 @@ public class Tracer {
      * This is here primarily to ease unit testing where you need to "reset" {@link Tracer} between tests.
      */
     public void removeAllSpanLifecycleListeners() {
-        this.spanLifecycleListeners.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -983,24 +679,21 @@ public class Tracer {
      *          to prevent direct modification. This will never return null.
      */
     public List<SpanLifecycleListener> getSpanLifecycleListeners() {
-        return Collections.unmodifiableList(this.spanLifecycleListeners);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The currently selected option for how spans will be serialized when they are completed and logged.
      */
     public SpanLoggingRepresentation getSpanLoggingRepresentation() {
-        return spanLoggingRepresentation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Sets the option for how spans will be serialized when they are completed and logged.
      */
     public void setSpanLoggingRepresentation(SpanLoggingRepresentation spanLoggingRepresentation) {
-        if (spanLoggingRepresentation == null)
-            throw new IllegalArgumentException("spanLoggingRepresentation cannot be null.");
-
-        this.spanLoggingRepresentation = spanLoggingRepresentation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1009,7 +702,7 @@ public class Tracer {
      * modification. This will never return null.
      */
     public Set<SpanFieldForLoggerMdc> getSpanFieldsForLoggerMdc() {
-        return cachedUnmodifiableSpanFieldsForLoggerMdc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1023,12 +716,8 @@ public class Tracer {
      * in which case the MDC will never be updated with span info. NOTE: It's recommended that you always include
      * {@link SpanFieldForLoggerMdc#TRACE_ID}.
      */
-    public void setSpanFieldsForLoggerMdc(SpanFieldForLoggerMdc ... fieldsForMdc) {
-        if (fieldsForMdc == null) {
-            fieldsForMdc = new SpanFieldForLoggerMdc[0];
-        }
-        
-        setSpanFieldsForLoggerMdc(new LinkedHashSet<>(Arrays.asList(fieldsForMdc)));
+    public void setSpanFieldsForLoggerMdc(SpanFieldForLoggerMdc... fieldsForMdc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1043,30 +732,14 @@ public class Tracer {
      * {@link SpanFieldForLoggerMdc#TRACE_ID}.
      */
     public void setSpanFieldsForLoggerMdc(Set<SpanFieldForLoggerMdc> fieldsForMdc) {
-        if (fieldsForMdc == null) {
-            fieldsForMdc = Collections.emptySet();
-        }
-
-        this.spanFieldsForLoggerMdc = fieldsForMdc.toArray(new SpanFieldForLoggerMdc[0]);
-        this.cachedUnmodifiableSpanFieldsForLoggerMdc =
-            Collections.unmodifiableSet(new LinkedHashSet<>(fieldsForMdc));
-
-        if (!fieldsForMdc.contains(SpanFieldForLoggerMdc.TRACE_ID)) {
-            classLogger.warn(
-                "setSpanFieldsForLoggerMdc(...) was called without including TRACE_ID. This is not recommended! "
-                + "It's recommended that you always include TRACE_ID unless you really know what you're doing. "
-                + "span_fields_for_mdc_received={}", fieldsForMdc
-            );
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Notifies all listeners that the given span was started using {@link SpanLifecycleListener#spanStarted(Span)}
      */
     protected void notifySpanStarted(Span span) {
-        for (SpanLifecycleListener tll : spanLifecycleListeners) {
-            tll.spanStarted(span);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1074,20 +747,14 @@ public class Tracer {
      * method returns true!</b> If the span is not sampleable then this method does nothing.
      */
     protected void notifyIfSpanSampled(Span span) {
-        if (span.isSampleable()) {
-            for (SpanLifecycleListener tll : spanLifecycleListeners) {
-                tll.spanSampled(span);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Notifies all listeners that the given span was completed using {@link SpanLifecycleListener#spanCompleted(Span)}
      */
     protected void notifySpanCompleted(Span span) {
-        for (SpanLifecycleListener tll : spanLifecycleListeners) {
-            tll.spanCompleted(span);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1097,7 +764,7 @@ public class Tracer {
      * processing and need to pass tracing state across thread boundaries.
      */
     public TracingState getCurrentTracingStateCopy() {
-        return new TracingState(getCurrentSpanStackCopy(), MDC.getCopyOfContextMap());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1112,11 +779,7 @@ public class Tracer {
      * This method may return null or an empty stack, depending on its current state.
      */
     public Deque<Span> getCurrentSpanStackCopy() {
-        Deque<Span> currentStack = currentSpanStackThreadLocal.get();
-        if (currentStack == null)
-            return null;
-
-        return new LinkedList<>(currentStack);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1124,11 +787,7 @@ public class Tracer {
      * cost of {@link #getCurrentSpanStackCopy()}.
      */
     public int getCurrentSpanStackSize() {
-        Deque<Span> currentStack = currentSpanStackThreadLocal.get();
-        if (currentStack == null)
-            return 0;
-
-        return currentStack.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1146,43 +805,14 @@ public class Tracer {
      * to a different request in the middle. In that case just use the normal start and complete span methods and ignore this method.
      */
     public Deque<Span> unregisterFromThread() {
-        Deque<Span> currentValue = currentSpanStackThreadLocal.get();
-        currentSpanStackThreadLocal.remove();
-        unconfigureMDC();
-        return currentValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return true if the two given stacks contain the same spans in the same order, false otherwise.
      */
     protected boolean containsSameSpansInSameOrder(Deque<Span> stack, Deque<Span> other) {
-        if (stack == other)
-            return true;
-
-        if (stack == null || other == null)
-            return false;
-
-        if (stack.size() != other.size())
-            return false;
-
-        Iterator<Span> stackIterator = stack.iterator();
-        Iterator<Span> otherIterator = other.iterator();
-
-        while (stackIterator.hasNext()) {
-            Span t1 = stackIterator.next();
-            Span t2 = otherIterator.next();
-
-            if (t1 != t2) {
-                // Not the same instance, and at least one is non-null.
-                if (t1 == null || t2 == null)
-                    return false;
-
-                if (!t1.equals(t2))
-                    return false;
-            }
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1202,50 +832,6 @@ public class Tracer {
      * to a different request in the middle. In that case just use the normal start and complete span methods and ignore this method.
      */
     public void registerWithThread(Deque<Span> registerMe) {
-        Deque<Span> currentSpanStack = currentSpanStackThreadLocal.get();
-
-        // Do nothing if the passed-in stack is functionally identical to what we already have.
-        if (!containsSameSpansInSameOrder(currentSpanStack, registerMe)) {
-            // Not the same span stack. See if there was an old stale stack still around.
-            if (currentSpanStack != null && currentSpanStack.size() > 0) {
-                // Whoops, someone else is trying to register with this thread while it's already in the middle of handling spans.
-                int originalSize = currentSpanStack.size();
-                StringBuilder badTraceIds = new StringBuilder();
-
-                // Complete and output all the spans, but they will all be marked "bad".
-                while (!currentSpanStack.isEmpty()) {
-                    Span span = currentSpanStack.pop();
-
-                    if (badTraceIds.length() > 0)
-                        badTraceIds.append(',');
-                    badTraceIds.append(span.getTraceId());
-
-                    completeAndLogSpan(span, true);
-                }
-
-                // Output an error message
-                classLogger.error("WINGTIPS USAGE ERROR - We were asked to register a span stack with this thread (i.e. for systems that use threads asynchronously to perform work on " +
-                                  "multiple requests at a time before any given request is completed) but there was already a non-empty span stack on this thread ({} total " +
-                                  "spans when there should be zero). This probably means unregisterFromThread() was not called the last time this request's thread dropped it " +
-                                  "to go work on a different request. Whenever a thread stops work on a request to go do something else when the request is not complete it " +
-                                  "should unregisterFromThread() in a finally block or some other way to guarantee it doesn't leave an unfinished stack dangling. The bad " +
-                                  "request span/sub-spans were logged but the reported total time spent on them will not be correct. wingtips_usage_error=true, dirty_span_stack=true, " +
-                                  "bad_child_span_ids={}",
-                        originalSize,  badTraceIds.toString(), new Exception("Stack trace for debugging purposes")
-                );
-            }
-
-            // At this point any errors have been handled and we can register the new stack. Make sure we register a copy so that changes to the original don't affect our stack.
-            registerMe = (registerMe == null) ? null : new LinkedList<>(registerMe);
-            currentSpanStackThreadLocal.set(registerMe);
-        }
-
-        // Make sure we fix the MDC to the passed-in info.
-        Span newStackLatestSpan = (registerMe == null || registerMe.isEmpty()) ? null : registerMe.peek();
-        if (newStackLatestSpan == null)
-            unconfigureMDC();
-        else
-            configureMDC(newStackLatestSpan);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

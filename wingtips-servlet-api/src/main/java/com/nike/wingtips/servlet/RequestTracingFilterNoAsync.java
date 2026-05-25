@@ -16,7 +16,6 @@ public class RequestTracingFilterNoAsync extends RequestTracingFilter {
 
     @Override
     protected boolean isAsyncDispatch(HttpServletRequest request) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

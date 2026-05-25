@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.Function;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class FunctionWithTracing<T, U> implements Function<T, U> {
 
     protected final Function<T, U> origFunction;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class FunctionWithTracing<T, U> implements Function<T, U> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public FunctionWithTracing(Function<T, U> origFunction,
-                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origFunction,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public FunctionWithTracing(Function<T, U> origFunction, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origFunction, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class FunctionWithTracing<T, U> implements Function<T, U> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public FunctionWithTracing(Function<T, U> origFunction,
-                               Deque<Span> spanStackForExecution,
-                               Map<String, String> mdcContextMapForExecution) {
+    public FunctionWithTracing(Function<T, U> origFunction, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origFunction == null)
             throw new IllegalArgumentException("origFunction cannot be null");
-
         this.origFunction = origFunction;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class FunctionWithTracing<T, U> implements Function<T, U> {
      * @see FunctionWithTracing
      */
     public static <T, U> FunctionWithTracing<T, U> withTracing(Function<T, U> origFunction) {
-        return new FunctionWithTracing<>(origFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,11 +111,8 @@ public class FunctionWithTracing<T, U> implements Function<T, U> {
      * @see FunctionWithTracing#FunctionWithTracing(Function, Pair)
      * @see FunctionWithTracing
      */
-    public static <T, U> FunctionWithTracing<T, U> withTracing(
-        Function<T, U> origFunction,
-        Pair<Deque<Span>, Map<String, String>> originalThreadInfo
-    ) {
-        return new FunctionWithTracing<>(origFunction, originalThreadInfo);
+    public static <T, U> FunctionWithTracing<T, U> withTracing(Function<T, U> origFunction, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,23 +131,12 @@ public class FunctionWithTracing<T, U> implements Function<T, U> {
      * @see FunctionWithTracing#FunctionWithTracing(Function, Deque, Map)
      * @see FunctionWithTracing
      */
-    public static <T, U> FunctionWithTracing<T, U> withTracing(Function<T, U> origFunction,
-                                                               Deque<Span> spanStackForExecution,
-                                                               Map<String, String> mdcContextMapForExecution) {
-        return new FunctionWithTracing<>(origFunction, spanStackForExecution, mdcContextMapForExecution);
+    public static <T, U> FunctionWithTracing<T, U> withTracing(Function<T, U> origFunction, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public U apply(T t) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origFunction.apply(t);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

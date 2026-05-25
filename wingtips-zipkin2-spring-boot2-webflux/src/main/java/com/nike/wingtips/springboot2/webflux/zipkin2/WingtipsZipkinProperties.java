@@ -1,7 +1,6 @@
 package com.nike.wingtips.springboot2.webflux.zipkin2;
 
 import com.nike.wingtips.zipkin2.WingtipsToZipkinLifecycleListener;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -41,36 +40,39 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("wingtips.zipkin")
 public class WingtipsZipkinProperties {
+
     private boolean zipkinDisabled = false;
+
     // TODO: Look for a non-empty `spring.application.name` property value before defaulting to `unknown`. See https://github.com/Nike-Inc/wingtips/pull/70#pullrequestreview-136998397
     private String serviceName = "unknown";
+
     private String baseUrl;
 
     public boolean shouldApplyWingtipsToZipkinLifecycleListener() {
-        return (!zipkinDisabled && serviceName != null && baseUrl != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isZipkinDisabled() {
-        return zipkinDisabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setZipkinDisabled(String zipkinDisabled) {
-        this.zipkinDisabled = "true".equalsIgnoreCase(zipkinDisabled);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServiceName() {
-        return serviceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setServiceName(String serviceName) {
-        this.serviceName = serviceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBaseUrl() {
-        return baseUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBaseUrl(String baseUrl) {
-        this.baseUrl = baseUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

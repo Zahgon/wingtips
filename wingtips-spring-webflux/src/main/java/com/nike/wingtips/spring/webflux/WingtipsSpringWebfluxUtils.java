@@ -3,11 +3,9 @@ package com.nike.wingtips.spring.webflux;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.TraceHeaders;
 import com.nike.wingtips.util.TracingState;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.web.server.ServerWebExchange;
-
 import reactor.util.context.Context;
 
 /**
@@ -36,14 +34,8 @@ public class WingtipsSpringWebfluxUtils {
      * match the given {@link TracingState}'s current span).
      * @param exchange The {@link ServerWebExchange} associated with the server request.
      */
-    public static void addTracingInfoToRequestAttributes(
-        @NotNull TracingState tracingState,
-        @NotNull Span overallRequestSpan,
-        @NotNull ServerWebExchange exchange
-    ) {
-        exchange.getAttributes().put(TraceHeaders.TRACE_ID, overallRequestSpan.getTraceId());
-        exchange.getAttributes().put(TraceHeaders.SPAN_ID, overallRequestSpan.getSpanId());
-        exchange.getAttributes().put(TracingState.class.getName(), tracingState);
+    public static void addTracingInfoToRequestAttributes(@NotNull TracingState tracingState, @NotNull Span overallRequestSpan, @NotNull ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -55,8 +47,9 @@ public class WingtipsSpringWebfluxUtils {
      * @return The {@link TracingState} pulled from the given {@link ServerWebExchange#getAttribute(String)}
      * (using {@code TracingState.class.getName()} as the attr key), or null if there was no tracing state attr.
      */
-    public static @Nullable TracingState tracingStateFromExchange(@NotNull ServerWebExchange exchange) {
-        return exchange.getAttribute(TracingState.class.getName());
+    @Nullable
+    public static TracingState tracingStateFromExchange(@NotNull ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -71,11 +64,9 @@ public class WingtipsSpringWebfluxUtils {
      * @return A new {@link Context} that matches the original, but also contains a new key/value pair of
      * {@code TracingState.class} -> {@link TracingState}.
      */
-    public static @NotNull Context subscriberContextWithTracingInfo(
-        @NotNull Context origContext,
-        @NotNull TracingState tracingState
-    ) {
-        return origContext.put(TracingState.class, tracingState);
+    @NotNull
+    public static Context subscriberContextWithTracingInfo(@NotNull Context origContext, @NotNull TracingState tracingState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,8 +75,8 @@ public class WingtipsSpringWebfluxUtils {
      * @return The {@link TracingState} pulled from the given {@link Context} (using {@code TracingState.class} as
      * the key), or null if there was no tracing state key/value pair.
      */
-    public static @Nullable TracingState tracingStateFromContext(@NotNull Context context) {
-        return context.getOrDefault(TracingState.class, null);
+    @Nullable
+    public static TracingState tracingStateFromContext(@NotNull Context context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

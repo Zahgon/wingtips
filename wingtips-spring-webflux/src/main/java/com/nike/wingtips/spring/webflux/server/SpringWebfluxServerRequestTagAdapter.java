@@ -1,13 +1,11 @@
 package com.nike.wingtips.spring.webflux.server;
 
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.web.server.ServerWebExchange;
-
 import java.util.List;
 
 /**
@@ -23,7 +21,7 @@ public class SpringWebfluxServerRequestTagAdapter extends HttpTagAndSpanNamingAd
      * this class and does not need any customization.
      */
     public static SpringWebfluxServerRequestTagAdapter getDefaultInstance() {
-        return DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -37,94 +35,56 @@ public class SpringWebfluxServerRequestTagAdapter extends HttpTagAndSpanNamingAd
      * or null otherwise.
      */
     @Override
-    public @Nullable String getErrorResponseTagValue(@Nullable ServerHttpResponse response) {
-        Integer statusCode = getResponseHttpStatus(response);
-        if (statusCode != null && statusCode >= 500) {
-            return statusCode.toString();
-        }
-
-        // Status code does not indicate an error, so return null.
-        return null;
+    @Nullable
+    public String getErrorResponseTagValue(@Nullable ServerHttpResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUrl(@Nullable ServerWebExchange exchange) {
-        if (exchange == null || exchange.getRequest() == null) {
-            return null;
-        }
-
-        return exchange.getRequest().getURI().toString();
+    @Nullable
+    public String getRequestUrl(@Nullable ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Integer getResponseHttpStatus(@Nullable ServerHttpResponse response) {
-        if (response == null) {
-            return null;
-        }
-
-        HttpStatus httpStatus = response.getStatusCode();
-        if (httpStatus == null) {
-            return null;
-        }
-
-        return httpStatus.value();
+    @Nullable
+    public Integer getResponseHttpStatus(@Nullable ServerHttpResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestHttpMethod(@Nullable ServerWebExchange exchange) {
-        if (exchange == null || exchange.getRequest() == null) {
-            return null;
-        }
-
-        return exchange.getRequest().getMethodValue();
-    }
-
-
-    @Override
-    public @Nullable String getRequestPath(@Nullable ServerWebExchange exchange) {
-        if (exchange == null || exchange.getRequest() == null) {
-            return null;
-        }
-
-        return exchange.getRequest().getURI().getPath();
+    @Nullable
+    public String getRequestHttpMethod(@Nullable ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUriPathTemplate(
-        @Nullable ServerWebExchange exchange,
-        @Nullable ServerHttpResponse response
-    ) {
-        if (exchange == null) {
-            return null;
-        }
-        
-        return WingtipsSpringWebfluxWebFilter.determineUriPathTemplate(exchange);
+    @Nullable
+    public String getRequestPath(@Nullable ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getHeaderSingleValue(@Nullable ServerWebExchange exchange, @NotNull String headerKey) {
-        if (exchange == null || exchange.getRequest() == null) {
-            return null;
-        }
-
-        return exchange.getRequest().getHeaders().getFirst(headerKey);
+    @Nullable
+    public String getRequestUriPathTemplate(@Nullable ServerWebExchange exchange, @Nullable ServerHttpResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable List<String> getHeaderMultipleValue(
-        @Nullable ServerWebExchange exchange, @NotNull String headerKey
-    ) {
-        if (exchange == null || exchange.getRequest() == null) {
-            return null;
-        }
-
-        return exchange.getRequest().getHeaders().getValuesAsList(headerKey);
+    @Nullable
+    public String getHeaderSingleValue(@Nullable ServerWebExchange exchange, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getSpanHandlerTagValue(
-        @Nullable ServerWebExchange exchange, @Nullable ServerHttpResponse response
-    ) {
-        return "spring.webflux.server";
+    @Nullable
+    public List<String> getHeaderMultipleValue(@Nullable ServerWebExchange exchange, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nullable
+    public String getSpanHandlerTagValue(@Nullable ServerWebExchange exchange, @Nullable ServerHttpResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

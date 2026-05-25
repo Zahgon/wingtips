@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.Callable;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromC
 public class CallableWithTracing<U> implements Callable<U> {
 
     protected final Callable<U> origCallable;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class CallableWithTracing<U> implements Callable<U> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public CallableWithTracing(Callable<U> origCallable,
-                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origCallable,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public CallableWithTracing(Callable<U> origCallable, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origCallable, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class CallableWithTracing<U> implements Callable<U> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public CallableWithTracing(Callable<U> origCallable,
-                               Deque<Span> spanStackForExecution,
-                               Map<String, String> mdcContextMapForExecution) {
+    public CallableWithTracing(Callable<U> origCallable, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origCallable == null)
             throw new IllegalArgumentException("origCallable cannot be null");
-
         this.origCallable = origCallable;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class CallableWithTracing<U> implements Callable<U> {
      * @see CallableWithTracing
      */
     public static <U> CallableWithTracing<U> withTracing(Callable<U> origCallable) {
-        return new CallableWithTracing<>(origCallable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -117,12 +108,11 @@ public class CallableWithTracing<U> implements Callable<U> {
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      *
      * @return {@code new CallableWithTracing(origCallable, originalThreadInfo)}.
-     * @see CallableWithTracing#CallableWithTracing(Callable, Pair) 
+     * @see CallableWithTracing#CallableWithTracing(Callable, Pair)
      * @see CallableWithTracing
      */
-    public static <U> CallableWithTracing<U> withTracing(Callable<U> origCallable,
-                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new CallableWithTracing<>(origCallable, originalThreadInfo);
+    public static <U> CallableWithTracing<U> withTracing(Callable<U> origCallable, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,24 +131,13 @@ public class CallableWithTracing<U> implements Callable<U> {
      * @see CallableWithTracing#CallableWithTracing(Callable, Deque, Map)
      * @see CallableWithTracing
      */
-    public static <U> CallableWithTracing<U> withTracing(Callable<U> origCallable,
-                                                         Deque<Span> spanStackForExecution,
-                                                         Map<String, String> mdcContextMapForExecution) {
-        return new CallableWithTracing<>(origCallable, spanStackForExecution, mdcContextMapForExecution);
+    public static <U> CallableWithTracing<U> withTracing(Callable<U> origCallable, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public U call() throws Exception {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origCallable.call();
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

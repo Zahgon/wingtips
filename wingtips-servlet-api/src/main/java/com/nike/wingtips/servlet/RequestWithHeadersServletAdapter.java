@@ -1,7 +1,6 @@
 package com.nike.wingtips.servlet;
 
 import com.nike.wingtips.http.RequestWithHeaders;
-
 import javax.servlet.http.HttpServletRequest;
 
 /**
@@ -16,17 +15,16 @@ public class RequestWithHeadersServletAdapter implements RequestWithHeaders {
     public RequestWithHeadersServletAdapter(HttpServletRequest httpServletRequest) {
         if (httpServletRequest == null)
             throw new IllegalArgumentException("httpServletRequest cannot be null");
-
         this.httpServletRequest = httpServletRequest;
     }
 
     @Override
     public String getHeader(String headerName) {
-        return httpServletRequest.getHeader(headerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getAttribute(String name) {
-        return httpServletRequest.getAttribute(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -9,6 +9,6 @@ public class SampleAllTheThingsStrategy implements RootSpanSamplingStrategy {
 
     @Override
     public boolean isNextRootSpanSampleable() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

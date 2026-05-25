@@ -2,7 +2,6 @@ package com.nike.wingtips.tags;
 
 import com.nike.internal.util.StringUtils;
 import com.nike.wingtips.Span;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,34 +31,16 @@ public class OpenTracingHttpTagStrategy<REQ, RES> extends HttpTagAndSpanNamingSt
      */
     @SuppressWarnings("unchecked")
     public static <REQ, RES> OpenTracingHttpTagStrategy<REQ, RES> getDefaultInstance() {
-        return (OpenTracingHttpTagStrategy<REQ, RES>) DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleRequestTagging(
-        @NotNull Span span,
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        putTagIfValueIsNotBlank(span, KnownOpenTracingTags.HTTP_METHOD, adapter.getRequestHttpMethod(request));
-        putTagIfValueIsNotBlank(span, KnownOpenTracingTags.HTTP_URL, adapter.getRequestUrl(request));
+    protected void doHandleRequestTagging(@NotNull Span span, @NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleResponseAndErrorTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        putTagIfValueIsNotBlank(span, KnownOpenTracingTags.HTTP_STATUS, adapter.getResponseHttpStatus(response));
-
-        if (error != null || StringUtils.isNotBlank(adapter.getErrorResponseTagValue(response))) {
-            // OpenTracing doesn't expect you to pass messages with the error tag, just error=true.
-            //      So we don't need to do anything with the given error Throwable or returned
-            //      getErrorResponseTagValue(), other than have them trigger adding the error=true tag.
-            span.putTag(KnownOpenTracingTags.ERROR, "true");
-        }
+    protected void doHandleResponseAndErrorTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

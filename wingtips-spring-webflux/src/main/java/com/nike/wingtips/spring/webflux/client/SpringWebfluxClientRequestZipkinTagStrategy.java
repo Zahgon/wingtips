@@ -3,7 +3,6 @@ package com.nike.wingtips.spring.webflux.client;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
-
 import org.jetbrains.annotations.NotNull;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ClientResponse;
@@ -26,24 +25,18 @@ public class SpringWebfluxClientRequestZipkinTagStrategy extends ZipkinHttpTagSt
      */
     public static final String SPRING_LOG_ID_TAG_KEY = "webflux_log_id";
 
-    protected static final SpringWebfluxClientRequestZipkinTagStrategy DEFAULT_INSTANCE =
-        new SpringWebfluxClientRequestZipkinTagStrategy();
+    protected static final SpringWebfluxClientRequestZipkinTagStrategy DEFAULT_INSTANCE = new SpringWebfluxClientRequestZipkinTagStrategy();
 
     /**
      * @return A reusable, thread-safe, singleton instance of this class that can be used by anybody who wants to use
      * this class and does not need any customization.
      */
     public static SpringWebfluxClientRequestZipkinTagStrategy getDefaultInstance() {
-        return DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleRequestTagging(
-        @NotNull Span span,
-        @NotNull ClientRequest request,
-        @NotNull HttpTagAndSpanNamingAdapter<ClientRequest, ?> adapter
-    ) {
-        super.doHandleRequestTagging(span, request, adapter);
-        putTagIfValueIsNotBlank(span, SPRING_LOG_ID_TAG_KEY, request.logPrefix().trim());
+    protected void doHandleRequestTagging(@NotNull Span span, @NotNull ClientRequest request, @NotNull HttpTagAndSpanNamingAdapter<ClientRequest, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

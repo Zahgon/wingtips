@@ -2,7 +2,6 @@ package com.nike.wingtips;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Random;
@@ -48,7 +47,7 @@ public class TraceAndSpanIdGenerator {
      *          {@link #unsignedLowerHexStringToLong(String)}.
      */
     public static String generateId() {
-        return longToUnsignedLowerHexString(generate64BitRandomLong());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -56,10 +55,7 @@ public class TraceAndSpanIdGenerator {
      *          {@link java.util.Random#nextLong()}).
      */
     public static long generate64BitRandomLong() {
-        byte[] random8Bytes = new byte[8];
-        random.nextBytes(random8Bytes);
-
-        return convertBytesToLong(random8Bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,7 +65,7 @@ public class TraceAndSpanIdGenerator {
      *          {@link #unsignedLowerHexStringToLong(String)}.
      */
     public static String longToUnsignedLowerHexString(long primitiveLong) {
-        return ZipkinHexHelpers.toLowerHex(primitiveLong);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -78,7 +74,7 @@ public class TraceAndSpanIdGenerator {
      * {@link NumberFormatException} will be thrown. If the string is larger than 64-bits, any higher bits will be ignored.
      */
     public static long unsignedLowerHexStringToLong(String hexString) {
-        return ZipkinHexHelpers.lowerHexToUnsignedLong(hexString);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -88,21 +84,14 @@ public class TraceAndSpanIdGenerator {
      * {@link NumberFormatException} will be thrown.
      */
     public static long unsignedLowerHexStringToLong(String hexString, int index) {
-        return ZipkinHexHelpers.lowerHexToUnsignedLong(hexString, index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Converts the given 8 bytes to a long value. Implementation for this taken from {@link java.util.UUID#UUID(byte[])}.
      */
     protected static long convertBytesToLong(byte[] byteArray) {
-        if (byteArray.length != 8)
-            throw new IllegalArgumentException("byteArray must be 8 bytes in length");
-
-        long longVal = 0;
-        for (int i=0; i<8; i++)
-            longVal = (longVal << 8) | (byteArray[i] & 0xff);
-
-        return longVal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,18 +99,7 @@ public class TraceAndSpanIdGenerator {
      * {@code new Random(System.nanoTime())} if that instance could not be found.
      */
     protected static Random getRandomInstance(String desiredSecureRandomImplementation) {
-        Random randomToUse;
-
-        try {
-            randomToUse = SecureRandom.getInstance(desiredSecureRandomImplementation);
-            randomToUse.setSeed(System.nanoTime());
-        } catch (NoSuchAlgorithmException e) {
-            logger.error("Unable to retrieve the {} SecureRandom instance. Defaulting to a new Random(System.nanoTime()) instead. NOTE: This means random longs will not cover " +
-                    "the full 64 bits of possible values! See the javadocs for Random.nextLong() for details. dtracer_error=true", desiredSecureRandomImplementation,  e);
-            randomToUse = new Random(System.nanoTime());
-        }
-
-        return randomToUse;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -142,13 +120,7 @@ public class TraceAndSpanIdGenerator {
          * bits higher than 64.
          */
         public static long lowerHexToUnsignedLong(String lowerHex) {
-            int length = lowerHex.length();
-            if (length < 1 || length > 32) throw isntLowerHexLong(lowerHex);
-
-            // trim off any high bits
-            int beginIndex = length > 16 ? length - 16 : 0;
-
-            return lowerHexToUnsignedLong(lowerHex, beginIndex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -156,54 +128,31 @@ public class TraceAndSpanIdGenerator {
          * spe index.
          */
         static long lowerHexToUnsignedLong(String lowerHex, int index) {
-            int length = lowerHex.length() - index;
-            if (length < 1) throw new NumberFormatException("Nothing to parse at index " + index);
-
-            long result = 0;
-            for (int endIndex = Math.min(index + 16, lowerHex.length()); index < endIndex; index++) {
-                char c = lowerHex.charAt(index);
-                result <<= 4;
-                if (c >= '0' && c <= '9') {
-                    result |= c - '0';
-                } else if (c >= 'a' && c <= 'f') {
-                    result |= c - 'a' + 10;
-                } else {
-                    throw isntLowerHexLong(lowerHex);
-                }
-            }
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static NumberFormatException isntLowerHexLong(String lowerHex) {
-            return new NumberFormatException(
-                lowerHex + " should be a 1 to 32 character lower-hex string with no prefix");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /** Inspired by {@code okio.Buffer.writeLong} */
+        /**
+         * Inspired by {@code okio.Buffer.writeLong}
+         */
         static String toLowerHex(long v) {
-            char[] data = new char[16];
-            writeHexLong(data, 0, v);
-            return new String(data);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /** Inspired by {@code okio.Buffer.writeLong} */
+        /**
+         * Inspired by {@code okio.Buffer.writeLong}
+         */
         static void writeHexLong(char[] data, int pos, long v) {
-            writeHexByte(data, pos + 0,  (byte) ((v >>> 56L) & 0xff));
-            writeHexByte(data, pos + 2,  (byte) ((v >>> 48L) & 0xff));
-            writeHexByte(data, pos + 4,  (byte) ((v >>> 40L) & 0xff));
-            writeHexByte(data, pos + 6,  (byte) ((v >>> 32L) & 0xff));
-            writeHexByte(data, pos + 8,  (byte) ((v >>> 24L) & 0xff));
-            writeHexByte(data, pos + 10, (byte) ((v >>> 16L) & 0xff));
-            writeHexByte(data, pos + 12, (byte) ((v >>> 8L) & 0xff));
-            writeHexByte(data, pos + 14, (byte)  (v & 0xff));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final char[] HEX_DIGITS =
-            {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
+        static final char[] HEX_DIGITS = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
         static void writeHexByte(char[] data, int pos, byte b) {
-            data[pos + 0] = HEX_DIGITS[(b >> 4) & 0xf];
-            data[pos + 1] = HEX_DIGITS[b & 0xf];
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

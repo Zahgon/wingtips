@@ -4,9 +4,7 @@ import com.nike.wingtips.Span;
 import com.nike.wingtips.util.AsyncWingtipsHelper;
 import com.nike.wingtips.util.AsyncWingtipsHelperStatic;
 import com.nike.wingtips.util.operationwrapper.OperationWrapperOptions;
-
 import org.jetbrains.annotations.NotNull;
-
 import java.util.function.BiConsumer;
 
 /**
@@ -31,7 +29,7 @@ public interface ErrorSpanTagger extends BiConsumer<@NotNull Span, @NotNull Thro
      */
     @Override
     default void accept(@NotNull Span span, @NotNull Throwable error) {
-        tagSpanForError(span, error);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -42,5 +40,4 @@ public interface ErrorSpanTagger extends BiConsumer<@NotNull Span, @NotNull Thro
      * @param error The error thrown by the operation associated with the given span - should never be null.
      */
     void tagSpanForError(@NotNull Span span, @NotNull Throwable error);
-
 }

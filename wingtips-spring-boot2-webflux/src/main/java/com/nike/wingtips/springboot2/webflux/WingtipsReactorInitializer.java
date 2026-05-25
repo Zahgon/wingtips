@@ -1,12 +1,9 @@
 package com.nike.wingtips.springboot2.webflux;
 
 import com.nike.wingtips.util.asynchelperwrapper.ScheduledExecutorServiceWithTracing;
-
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
-
 import java.util.function.BiFunction;
-
 import reactor.core.scheduler.Schedulers;
 
 /**
@@ -56,12 +53,7 @@ public class WingtipsReactorInitializer implements ApplicationListener<Applicati
      */
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
-        if (enabled) {
-            Schedulers.addExecutorServiceDecorator(
-                    WINGTIPS_SCHEDULER_KEY,
-                    (scheduler, schedulerService) -> new ScheduledExecutorServiceWithTracing(schedulerService)
-            );
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,6 +61,6 @@ public class WingtipsReactorInitializer implements ApplicationListener<Applicati
      * will do nothing.
      */
     public boolean isEnabled() {
-        return enabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

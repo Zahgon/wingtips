@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
 import org.springframework.util.concurrent.FailureCallback;
-
 import java.util.Deque;
 import java.util.Map;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromC
 public class FailureCallbackWithTracing implements FailureCallback {
 
     protected final FailureCallback origFailureCallback;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -31,7 +30,7 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * the {@link FailureCallbackWithTracing#FailureCallbackWithTracing(FailureCallback, Deque, Map)}
      * constructor. That tracing and MDC information will be associated with the thread when the given operation is
      * executed.
-     * 
+     *
      * <p>The operation you pass in cannot be null (an {@link IllegalArgumentException} will be thrown if you pass in
      * null for the operation).
      */
@@ -53,13 +52,8 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public FailureCallbackWithTracing(FailureCallback origFailureCallback,
-                                      Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origFailureCallback,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public FailureCallbackWithTracing(FailureCallback origFailureCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origFailureCallback, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public FailureCallbackWithTracing(FailureCallback origFailureCallback,
-                                      Deque<Span> spanStackForExecution,
-                                      Map<String, String> mdcContextMapForExecution) {
+    public FailureCallbackWithTracing(FailureCallback origFailureCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origFailureCallback == null)
             throw new IllegalArgumentException("origFailureCallback cannot be null");
-
         this.origFailureCallback = origFailureCallback;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * @see FailureCallbackWithTracing
      */
     public static FailureCallbackWithTracing withTracing(FailureCallback origFailureCallback) {
-        return new FailureCallbackWithTracing(origFailureCallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * @see FailureCallbackWithTracing#FailureCallbackWithTracing(FailureCallback, Pair)
      * @see FailureCallbackWithTracing
      */
-    public static FailureCallbackWithTracing withTracing(FailureCallback origFailureCallback,
-                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new FailureCallbackWithTracing(origFailureCallback, originalThreadInfo);
+    public static FailureCallbackWithTracing withTracing(FailureCallback origFailureCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,24 +131,13 @@ public class FailureCallbackWithTracing implements FailureCallback {
      * @see FailureCallbackWithTracing#FailureCallbackWithTracing(FailureCallback, Deque, Map)
      * @see FailureCallbackWithTracing
      */
-    public static FailureCallbackWithTracing withTracing(FailureCallback origFailureCallback,
-                                                         Deque<Span> spanStackForExecution,
-                                                         Map<String, String> mdcContextMapForExecution) {
-        return new FailureCallbackWithTracing(origFailureCallback, spanStackForExecution, mdcContextMapForExecution);
+    public static FailureCallbackWithTracing withTracing(FailureCallback origFailureCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onFailure(Throwable ex) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origFailureCallback.onFailure(ex);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

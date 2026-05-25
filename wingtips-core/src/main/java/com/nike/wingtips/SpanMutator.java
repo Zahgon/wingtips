@@ -1,7 +1,6 @@
 package com.nike.wingtips;
 
 import com.nike.internal.util.StringUtils;
-
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,21 +24,12 @@ public class SpanMutator {
      * include the HTTP route (URL path template), but this information usually isn't known until after the request
      * has been processed. So this method allows for the span name to be set to something initially, and then changed
      * later when the data for the final span name is available.
-     * 
+     *
      * @param span The span to mutate. You can pass null, although nothing will happen if you do.
      * @param newName The new span name to set on the given span. You can pass null or blank string, although nothing
      * will happen if you do (the span's name will not be changed in these cases).
      */
     public static void changeSpanName(@Nullable Span span, @Nullable String newName) {
-        if (span == null) {
-            return;
-        }
-
-        if (StringUtils.isBlank(newName)) {
-            return;
-        }
-
-        span.setSpanName(newName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

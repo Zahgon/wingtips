@@ -4,25 +4,24 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.Consumer;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
 /**
- * A {@link Consumer} that wraps the given original so that the given distributed tracing and MDC information is 
- * registered with the thread and therefore available during execution and unregistered after execution. 
+ * A {@link Consumer} that wraps the given original so that the given distributed tracing and MDC information is
+ * registered with the thread and therefore available during execution and unregistered after execution.
  */
 @SuppressWarnings("WeakerAccess")
 public class ConsumerWithTracing<T> implements Consumer<T> {
 
     protected final Consumer<T> origConsumer;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class ConsumerWithTracing<T> implements Consumer<T> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public ConsumerWithTracing(Consumer<T> origConsumer,
-                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origConsumer,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public ConsumerWithTracing(Consumer<T> origConsumer, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origConsumer, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class ConsumerWithTracing<T> implements Consumer<T> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public ConsumerWithTracing(Consumer<T> origConsumer,
-                               Deque<Span> spanStackForExecution,
-                               Map<String, String> mdcContextMapForExecution) {
+    public ConsumerWithTracing(Consumer<T> origConsumer, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origConsumer == null)
             throw new IllegalArgumentException("origConsumer cannot be null");
-
         this.origConsumer = origConsumer;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class ConsumerWithTracing<T> implements Consumer<T> {
      * @see ConsumerWithTracing
      */
     public static <T> ConsumerWithTracing<T> withTracing(Consumer<T> origConsumer) {
-        return new ConsumerWithTracing<>(origConsumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class ConsumerWithTracing<T> implements Consumer<T> {
      * @see ConsumerWithTracing#ConsumerWithTracing(Consumer, Pair)
      * @see ConsumerWithTracing
      */
-    public static <T> ConsumerWithTracing<T> withTracing(Consumer<T> origConsumer,
-                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new ConsumerWithTracing<>(origConsumer, originalThreadInfo);
+    public static <T> ConsumerWithTracing<T> withTracing(Consumer<T> origConsumer, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,23 +131,12 @@ public class ConsumerWithTracing<T> implements Consumer<T> {
      * @see ConsumerWithTracing#ConsumerWithTracing(Consumer, Deque, Map)
      * @see ConsumerWithTracing
      */
-    public static <T> ConsumerWithTracing<T> withTracing(Consumer<T> origConsumer,
-                                                         Deque<Span> spanStackForExecution,
-                                                         Map<String, String> mdcContextMapForExecution) {
-        return new ConsumerWithTracing<>(origConsumer, spanStackForExecution, mdcContextMapForExecution);
+    public static <T> ConsumerWithTracing<T> withTracing(Consumer<T> origConsumer, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     @Override
     public void accept(T t) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origConsumer.accept(t);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

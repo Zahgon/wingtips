@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
 import org.springframework.util.concurrent.ListenableFutureCallback;
-
 import java.util.Deque;
 import java.util.Map;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromC
 public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureCallback<T> {
 
     protected final ListenableFutureCallback<T> origListenableFutureCallback;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureC
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public ListenableFutureCallbackWithTracing(ListenableFutureCallback<T> origListenableFutureCallback,
-                                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origListenableFutureCallback,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public ListenableFutureCallbackWithTracing(ListenableFutureCallback<T> origListenableFutureCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origListenableFutureCallback, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureC
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public ListenableFutureCallbackWithTracing(ListenableFutureCallback<T> origListenableFutureCallback,
-                                               Deque<Span> spanStackForExecution,
-                                               Map<String, String> mdcContextMapForExecution) {
+    public ListenableFutureCallbackWithTracing(ListenableFutureCallback<T> origListenableFutureCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origListenableFutureCallback == null)
             throw new IllegalArgumentException("origListenableFutureCallback cannot be null");
-
         this.origListenableFutureCallback = origListenableFutureCallback;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureC
      * @see ListenableFutureCallbackWithTracing
      */
     public static <T> ListenableFutureCallbackWithTracing<T> withTracing(ListenableFutureCallback<T> origListenableFutureCallback) {
-        return new ListenableFutureCallbackWithTracing<>(origListenableFutureCallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureC
      * @see ListenableFutureCallbackWithTracing#ListenableFutureCallbackWithTracing(ListenableFutureCallback, Pair)
      * @see ListenableFutureCallbackWithTracing
      */
-    public static <T> ListenableFutureCallbackWithTracing<T> withTracing(ListenableFutureCallback<T> origListenableFutureCallback,
-                                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new ListenableFutureCallbackWithTracing<>(origListenableFutureCallback, originalThreadInfo);
+    public static <T> ListenableFutureCallbackWithTracing<T> withTracing(ListenableFutureCallback<T> origListenableFutureCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,39 +131,19 @@ public class ListenableFutureCallbackWithTracing<T> implements ListenableFutureC
      * @see ListenableFutureCallbackWithTracing#ListenableFutureCallbackWithTracing(ListenableFutureCallback, Deque, Map)
      * @see ListenableFutureCallbackWithTracing
      */
-    public static <T> ListenableFutureCallbackWithTracing<T> withTracing(ListenableFutureCallback<T> origListenableFutureCallback,
-                                                                         Deque<Span> spanStackForExecution,
-                                                                         Map<String, String> mdcContextMapForExecution) {
-        return new ListenableFutureCallbackWithTracing<>(origListenableFutureCallback, spanStackForExecution, mdcContextMapForExecution);
+    public static <T> ListenableFutureCallbackWithTracing<T> withTracing(ListenableFutureCallback<T> origListenableFutureCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onSuccess(T result) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origListenableFutureCallback.onSuccess(result);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onFailure(Throwable ex) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origListenableFutureCallback.onFailure(ex);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

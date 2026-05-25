@@ -3,7 +3,6 @@ package com.nike.wingtips.tags;
 import com.nike.internal.util.StringUtils;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.SpanMutator;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -117,11 +116,7 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @param request The incoming request - will never be null.
      * @param adapter The adapter to handle the incoming request - will never be null.
      */
-    protected abstract void doHandleRequestTagging(
-        @NotNull Span span,
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    );
+    protected abstract void doHandleRequestTagging(@NotNull Span span, @NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter);
 
     /**
      * Handles tagging the given span with tags related to the given response and/or error, according to this
@@ -137,13 +132,7 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * occurred.
      * @param adapter The adapter to handle the request and response - will never be null.
      */
-    protected abstract void doHandleResponseAndErrorTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    );
+    protected abstract void doHandleResponseAndErrorTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter);
 
     /**
      * Returns the span name that should be used for the given request according to this strategy and/or the given
@@ -167,29 +156,9 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @return The span name that should be used for the given request according to this strategy and/or the given
      * adapter, or null if the span name should be deferred to the caller.
      */
-    public final @Nullable String getInitialSpanName(
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        //noinspection ConstantConditions
-        if (request == null || adapter == null) {
-            return null;
-        }
-
-        try {
-            return doGetInitialSpanName(request, adapter);
-        }
-        catch (Throwable t) {
-            // Impl methods should never throw an exception. If you're seeing this error pop up, the impl needs to
-            //      be fixed.
-            logger.error(
-                "An unexpected error occurred while getting the initial span name. The error will be swallowed to "
-                + "avoid doing any damage and null will be returned, but your span name may not be what you expect. "
-                + "This error should be fixed.",
-                t
-            );
-            return null;
-        }
+    @Nullable
+    public final String getInitialSpanName(@NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,28 +177,8 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @param adapter The adapter to handle the incoming request - should never be null (use {@link NoOpHttpTagAdapter}
      * if you don't want a real impl).
      */
-    public final void handleRequestTagging(
-        @NotNull Span span,
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        //noinspection ConstantConditions
-        if (span == null || request == null || adapter == null) {
-            return;
-        }
-
-        try {
-            doHandleRequestTagging(span, request, adapter);
-        }
-        catch (Throwable t) {
-            // Impl methods should never throw an exception. If you're seeing this error pop up, the impl needs to
-            //      be fixed.
-            logger.error(
-                "An unexpected error occurred while handling request tagging. The error will be swallowed to avoid "
-                + "doing any damage, but your span may be missing some expected tags. This error should be fixed.",
-                t
-            );
-        }
+    public final void handleRequestTagging(@NotNull Span span, @NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -267,56 +216,8 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @param adapter The adapter to handle the request and response - should never be null (use
      * {@link NoOpHttpTagAdapter} if you don't want a real impl).
      */
-    public final void handleResponseTaggingAndFinalSpanName(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        //noinspection ConstantConditions
-        if (span == null || adapter == null) {
-            return;
-        }
-
-        try {
-            doHandleResponseAndErrorTagging(span, request, response, error, adapter);
-        }
-        catch (Throwable t) {
-            // Impl methods should never throw an exception. If you're seeing this error pop up, the impl needs to
-            //      be fixed.
-            logger.error(
-                "An unexpected error occurred while handling response tagging. The error will be swallowed to avoid "
-                + "doing any damage, but your span may be missing some expected tags. This error should be fixed.",
-                t
-            );
-        }
-
-        try {
-            doDetermineAndSetFinalSpanName(span, request, response, error, adapter);
-        }
-        catch (Throwable t) {
-            // Impl methods should never throw an exception. If you're seeing this error pop up, the impl needs to
-            //      be fixed.
-            logger.error(
-                "An unexpected error occurred while finalizing the span name. The error will be swallowed to avoid "
-                + "doing any damage, but the final span name may not be what you expect. This error should be fixed.",
-                t
-            );
-        }
-
-        try {
-            doExtraWingtipsTagging(span, request, response, error, adapter);
-        }
-        catch (Throwable t) {
-            // Impl methods should never throw an exception. If you're seeing this error pop up, the impl needs to
-            //      be fixed.
-            logger.error(
-                "An unexpected error occurred while doing Wingtips tagging. The error will be swallowed to avoid "
-                + "doing any damage, but the final span name may not be what you expect. This error should be fixed.",
-                t
-            );
-        }
+    public final void handleResponseTaggingAndFinalSpanName(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -336,11 +237,9 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @return The span name that should be used for the given request according to this strategy and/or the given
      * adapter, or null if the span name should be deferred to the caller.
      */
-    protected @Nullable String doGetInitialSpanName(
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        return adapter.getInitialSpanName(request);
+    @Nullable
+    protected String doGetInitialSpanName(@NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -362,18 +261,8 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * occurred.
      * @param adapter The adapter to handle the request and response - will never be null.
      */
-    protected void doDetermineAndSetFinalSpanName(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        String finalSpanName = adapter.getFinalSpanName(request, response);
-
-        if (StringUtils.isNotBlank(finalSpanName)) {
-            SpanMutator.changeSpanName(span, finalSpanName);
-        }
+    protected void doDetermineAndSetFinalSpanName(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -394,14 +283,8 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @param adapter The adapter to handle the request and response - will never be null.
      */
     @SuppressWarnings("unused")
-    protected void doExtraWingtipsTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        putTagIfValueIsNotBlank(span, WingtipsTags.SPAN_HANDLER, adapter.getSpanHandlerTagValue(request, response));
+    protected void doExtraWingtipsTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -414,25 +297,7 @@ public abstract class HttpTagAndSpanNamingStrategy<REQ, RES> {
      * @param tagValue The tag value to use if and only if it is not null and its {@link Object#toString()} is not
      * blank.
      */
-    protected void putTagIfValueIsNotBlank(
-        @NotNull Span span,
-        @NotNull String tagKey,
-        @Nullable Object tagValue
-    ) {
-        //noinspection ConstantConditions
-        if (tagValue == null || span == null || tagKey == null) {
-            return;
-        }
-
-        // tagValue is not null. Convert to string and check for blank.
-        String tagValueString = tagValue.toString();
-
-        if (StringUtils.isBlank(tagValueString)) {
-            return;
-        }
-
-        // tagValue is not blank. Add it to the given span.
-        span.putTag(tagKey, tagValueString);
+    protected void putTagIfValueIsNotBlank(@NotNull Span span, @NotNull String tagKey, @Nullable Object tagValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

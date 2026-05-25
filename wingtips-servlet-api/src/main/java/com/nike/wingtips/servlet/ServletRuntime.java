@@ -3,10 +3,8 @@ package com.nike.wingtips.servlet;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingStrategy;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import javax.servlet.ServletRequest;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -63,13 +61,7 @@ abstract class ServletRuntime {
      * @param tagAndNamingAdapter The {@link HttpTagAndSpanNamingAdapter} that should be used by
      * {@code tagAndNamingStrategy} for final span name and tagging.
      */
-    abstract void setupTracingCompletionWhenAsyncRequestCompletes(
-        HttpServletRequest asyncRequest,
-        HttpServletResponse asyncResponse,
-        TracingState originalRequestTracingState,
-        HttpTagAndSpanNamingStrategy<HttpServletRequest,HttpServletResponse> tagAndNamingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpServletRequest,HttpServletResponse> tagAndNamingAdapter
-    );
+    abstract void setupTracingCompletionWhenAsyncRequestCompletes(HttpServletRequest asyncRequest, HttpServletResponse asyncResponse, TracingState originalRequestTracingState, HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> tagAndNamingAdapter);
 
     /**
      * The dispatcher type {@code javax.servlet.DispatcherType.ASYNC} introduced in Servlet 3.0 means a filter can be
@@ -100,19 +92,7 @@ abstract class ServletRuntime {
      * and the given {@code javax.servlet.AsyncListener} classname could be loaded, otherwise false.
      */
     static ServletRuntime determineServletRuntime(Class<?> servletRequestClass, String asyncListenerClassname) {
-        try {
-            servletRequestClass.getMethod("getAsyncContext");
-            Class.forName(asyncListenerClassname);
-            // No exceptions were thrown, so we're running in a Servlet 3+ environment.
-            return new Servlet3Runtime();
-        } catch (Exception ex) {
-            logger.warn(
-                "Servlet 3 async requests are not supported on the current container. "
-                + "RequestTracingFilter will default to blocking request behavior (Servlet 2.x). "
-                + "Exception message indicating a Servlet 2.x environment: {}", ex.toString()
-            );
-            return new Servlet2Runtime();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -122,23 +102,17 @@ abstract class ServletRuntime {
 
         @Override
         public boolean isAsyncRequest(HttpServletRequest request) {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void setupTracingCompletionWhenAsyncRequestCompletes(
-            HttpServletRequest asyncRequest,
-            HttpServletResponse asyncResponse,
-            TracingState originalRequestTracingState,
-            HttpTagAndSpanNamingStrategy<HttpServletRequest,HttpServletResponse> tagAndNamingStrategy,
-            HttpTagAndSpanNamingAdapter<HttpServletRequest,HttpServletResponse> tagAndNamingAdapter
-        ) {
-            throw new IllegalStateException("This method should never be called in a pre-Servlet-3.0 environment.");
+        public void setupTracingCompletionWhenAsyncRequestCompletes(HttpServletRequest asyncRequest, HttpServletResponse asyncResponse, TracingState originalRequestTracingState, HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> tagAndNamingAdapter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean isAsyncDispatch(HttpServletRequest request) {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -149,32 +123,17 @@ abstract class ServletRuntime {
 
         @Override
         public boolean isAsyncRequest(HttpServletRequest request) {
-            return request.isAsyncStarted();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void setupTracingCompletionWhenAsyncRequestCompletes(
-            HttpServletRequest asyncRequest,
-            HttpServletResponse asyncResponse,
-            TracingState originalRequestTracingState,
-            HttpTagAndSpanNamingStrategy<HttpServletRequest,HttpServletResponse> tagAndNamingStrategy,
-            HttpTagAndSpanNamingAdapter<HttpServletRequest,HttpServletResponse> tagAndNamingAdapter
-        ) {
-            // Async processing was started, so we have to complete it with a listener.
-            asyncRequest.getAsyncContext().addListener(
-                new WingtipsRequestSpanCompletionAsyncListener(
-                    originalRequestTracingState, tagAndNamingStrategy, tagAndNamingAdapter
-                ),
-                asyncRequest,
-                asyncResponse
-            );
+        public void setupTracingCompletionWhenAsyncRequestCompletes(HttpServletRequest asyncRequest, HttpServletResponse asyncResponse, TracingState originalRequestTracingState, HttpTagAndSpanNamingStrategy<HttpServletRequest, HttpServletResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpServletRequest, HttpServletResponse> tagAndNamingAdapter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean isAsyncDispatch(HttpServletRequest request) {
-            // Do a string comparison to avoid pulling in the DispatcherType import.
-            return "ASYNC".equals(request.getDispatcherType().name());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

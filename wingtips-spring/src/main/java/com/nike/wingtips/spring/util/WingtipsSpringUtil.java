@@ -16,7 +16,6 @@ import com.nike.wingtips.tags.NoOpHttpTagAdapter;
 import com.nike.wingtips.tags.NoOpHttpTagStrategy;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
 import org.springframework.http.HttpMessage;
 import org.springframework.http.HttpMethod;
@@ -27,7 +26,6 @@ import org.springframework.util.concurrent.ListenableFutureCallback;
 import org.springframework.util.concurrent.SuccessCallback;
 import org.springframework.web.client.AsyncRestTemplate;
 import org.springframework.web.client.RestTemplate;
-
 import java.util.Deque;
 import java.util.Map;
 
@@ -56,7 +54,7 @@ public class WingtipsSpringUtil {
      * {@link SpringHttpClientTagAdapter}).
      */
     public static RestTemplate createTracingEnabledRestTemplate() {
-        return createTracingEnabledRestTemplate(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,11 +67,7 @@ public class WingtipsSpringUtil {
      * ({@link ZipkinHttpTagStrategy} and {@link SpringHttpClientTagAdapter}).
      */
     public static RestTemplate createTracingEnabledRestTemplate(boolean surroundCallsWithSubspan) {
-        RestTemplate restTemplate = new RestTemplate();
-        restTemplate.getInterceptors().add(
-            new WingtipsClientHttpRequestInterceptor(surroundCallsWithSubspan)
-        );
-        return restTemplate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,20 +78,8 @@ public class WingtipsSpringUtil {
      * @return A new {@link RestTemplate} instance with a {@link WingtipsClientHttpRequestInterceptor}
      * already added, and with the subspan option and tag/naming strategy and adapter set to the given arguments.
      */
-    public static RestTemplate createTracingEnabledRestTemplate(
-        boolean surroundCallsWithSubspan,
-        HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter
-    ) {
-        RestTemplate restTemplate = new RestTemplate();
-        restTemplate.getInterceptors().add(
-            new WingtipsClientHttpRequestInterceptor(
-                surroundCallsWithSubspan,
-                tagAndNamingStrategy,
-                tagAndNamingAdapter
-            )
-        );
-        return restTemplate;
+    public static RestTemplate createTracingEnabledRestTemplate(boolean surroundCallsWithSubspan, HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -107,7 +89,7 @@ public class WingtipsSpringUtil {
      * {@link SpringHttpClientTagAdapter}).
      */
     public static AsyncRestTemplate createTracingEnabledAsyncRestTemplate() {
-        return createTracingEnabledAsyncRestTemplate(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,13 +102,9 @@ public class WingtipsSpringUtil {
      * {@link HttpTagAndSpanNamingAdapter} ({@link ZipkinHttpTagStrategy} and {@link SpringHttpClientTagAdapter}).
      */
     public static AsyncRestTemplate createTracingEnabledAsyncRestTemplate(boolean surroundCallsWithSubspan) {
-        AsyncRestTemplate asyncRestTemplate = new AsyncRestTemplate();
-        asyncRestTemplate.getInterceptors().add(
-            new WingtipsAsyncClientHttpRequestInterceptor(surroundCallsWithSubspan)
-        );
-        return asyncRestTemplate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * @param tagAndNamingStrategy The span tag and naming strategy to use - cannot be null. If you really want no
      * tag and naming strategy, then pass in {@link NoOpHttpTagStrategy#getDefaultInstance()}.
@@ -135,20 +113,8 @@ public class WingtipsSpringUtil {
      * @return A new {@link AsyncRestTemplate} instance with a {@link WingtipsAsyncClientHttpRequestInterceptor}
      * already added, and with the subspan option and tag/naming strategy and adapter set to the given arguments.
      */
-    public static AsyncRestTemplate createTracingEnabledAsyncRestTemplate(
-        boolean surroundCallsWithSubspan,
-        HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy,
-        HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter
-    ) {
-        AsyncRestTemplate asyncRestTemplate = new AsyncRestTemplate();
-        asyncRestTemplate.getInterceptors().add(
-            new WingtipsAsyncClientHttpRequestInterceptor(
-                surroundCallsWithSubspan,
-                tagAndNamingStrategy,
-                tagAndNamingAdapter
-            )
-        );
-        return asyncRestTemplate;
+    public static AsyncRestTemplate createTracingEnabledAsyncRestTemplate(boolean surroundCallsWithSubspan, HttpTagAndSpanNamingStrategy<HttpRequest, ClientHttpResponse> tagAndNamingStrategy, HttpTagAndSpanNamingAdapter<HttpRequest, ClientHttpResponse> tagAndNamingAdapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -166,10 +132,7 @@ public class WingtipsSpringUtil {
      * then this method will do nothing.
      */
     public static void propagateTracingHeaders(HttpMessage httpMessage, Span span) {
-        HttpHeadersForPropagation headersForPropagation = (httpMessage == null)
-                                                          ? null
-                                                          : new HttpHeadersForPropagation(httpMessage);
-        HttpRequestTracingUtils.propagateTracingHeaders(headersForPropagation, span);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -177,11 +140,7 @@ public class WingtipsSpringUtil {
      * @return "UNKNOWN_HTTP_METHOD" if the method is null, otherwise {@link HttpMethod#name()}.
      */
     public static String getRequestMethodAsString(HttpMethod method) {
-        if (method == null) {
-            return "UNKNOWN_HTTP_METHOD";
-        }
-
-        return method.name();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -193,7 +152,7 @@ public class WingtipsSpringUtil {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T> SuccessCallback<T> successCallbackWithTracing(SuccessCallback<T> successCallback) {
-        return new SuccessCallbackWithTracing<>(successCallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -202,11 +161,8 @@ public class WingtipsSpringUtil {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T> SuccessCallback<T> successCallbackWithTracing(
-        SuccessCallback<T> successCallback,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return new SuccessCallbackWithTracing<>(successCallback, threadInfoToLink);
+    public static <T> SuccessCallback<T> successCallbackWithTracing(SuccessCallback<T> successCallback, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -214,12 +170,8 @@ public class WingtipsSpringUtil {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T> SuccessCallback<T> successCallbackWithTracing(
-        SuccessCallback<T> successCallback,
-        Deque<Span> spanStackToLink,
-        Map<String, String> mdcContextMapToLink
-    ) {
-        return new SuccessCallbackWithTracing<>(successCallback, spanStackToLink, mdcContextMapToLink);
+    public static <T> SuccessCallback<T> successCallbackWithTracing(SuccessCallback<T> successCallback, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -231,7 +183,7 @@ public class WingtipsSpringUtil {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static FailureCallback failureCallbackWithTracing(FailureCallback failureCallback) {
-        return new FailureCallbackWithTracing(failureCallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -240,9 +192,8 @@ public class WingtipsSpringUtil {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static FailureCallback failureCallbackWithTracing(FailureCallback failureCallback,
-                                                             Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return new FailureCallbackWithTracing(failureCallback, threadInfoToLink);
+    public static FailureCallback failureCallbackWithTracing(FailureCallback failureCallback, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -250,10 +201,8 @@ public class WingtipsSpringUtil {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static FailureCallback failureCallbackWithTracing(FailureCallback failureCallback,
-                                                             Deque<Span> spanStackToLink,
-                                                             Map<String, String> mdcContextMapToLink) {
-        return new FailureCallbackWithTracing(failureCallback, spanStackToLink, mdcContextMapToLink);
+    public static FailureCallback failureCallbackWithTracing(FailureCallback failureCallback, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -264,10 +213,8 @@ public class WingtipsSpringUtil {
      * <p>NOTE: The current thread's tracing and MDC info will be extracted using {@link
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
-    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(
-        ListenableFutureCallback<T> listenableFutureCallback
-    ) {
-        return new ListenableFutureCallbackWithTracing<>(listenableFutureCallback);
+    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(ListenableFutureCallback<T> listenableFutureCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -276,11 +223,8 @@ public class WingtipsSpringUtil {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(
-        ListenableFutureCallback<T> listenableFutureCallback,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return new ListenableFutureCallbackWithTracing<>(listenableFutureCallback, threadInfoToLink);
+    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(ListenableFutureCallback<T> listenableFutureCallback, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -288,11 +232,7 @@ public class WingtipsSpringUtil {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(
-        ListenableFutureCallback<T> listenableFutureCallback,
-        Deque<Span> spanStackToLink,
-        Map<String, String> mdcContextMapToLink
-    ) {
-        return new ListenableFutureCallbackWithTracing<>(listenableFutureCallback, spanStackToLink, mdcContextMapToLink);
+    public static <T> ListenableFutureCallback<T> listenableFutureCallbackWithTracing(ListenableFutureCallback<T> listenableFutureCallback, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

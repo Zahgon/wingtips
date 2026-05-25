@@ -4,13 +4,10 @@ import com.nike.wingtips.Span;
 import com.nike.wingtips.lifecyclelistener.SpanLifecycleListener;
 import com.nike.wingtips.zipkin2.util.WingtipsToZipkinSpanConverter;
 import com.nike.wingtips.zipkin2.util.WingtipsToZipkinSpanConverterDefaultImpl;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-
 import zipkin2.Endpoint;
 import zipkin2.reporter.AsyncReporter;
 import zipkin2.reporter.Reporter;
@@ -75,12 +72,17 @@ public class WingtipsToZipkinLifecycleListener implements SpanLifecycleListener 
     private final Logger zipkinConversionOrReportingErrorLogger = LoggerFactory.getLogger("ZIPKIN_SPAN_CONVERSION_OR_HANDLING_ERROR");
 
     protected final String serviceName;
+
     protected final Endpoint zipkinEndpoint;
+
     protected final WingtipsToZipkinSpanConverter zipkinSpanConverter;
+
     protected final Reporter<zipkin2.Span> zipkinSpanReporter;
 
     protected final AtomicLong spanHandlingErrorCounter = new AtomicLong(0);
+
     protected long lastSpanHandlingErrorLogTimeEpochMillis = 0;
+
     protected static final long MIN_SPAN_HANDLING_ERROR_LOG_INTERVAL_MILLIS = TimeUnit.SECONDS.toMillis(60);
 
     /**
@@ -122,10 +124,7 @@ public class WingtipsToZipkinLifecycleListener implements SpanLifecycleListener 
      * constructor instead.
      */
     public WingtipsToZipkinLifecycleListener(String serviceName, String postZipkinSpansBaseUrl) {
-        this(serviceName,
-             new WingtipsToZipkinSpanConverterDefaultImpl(),
-             generateBasicZipkinReporter(postZipkinSpansBaseUrl)
-        );
+        this(serviceName, new WingtipsToZipkinSpanConverterDefaultImpl(), generateBasicZipkinReporter(postZipkinSpansBaseUrl));
     }
 
     /**
@@ -135,56 +134,25 @@ public class WingtipsToZipkinLifecycleListener implements SpanLifecycleListener 
      * the standard Zipkin {@code POST /api/v2/spans} endpoint.
      */
     public static Reporter<zipkin2.Span> generateBasicZipkinReporter(String postZipkinSpansBaseUrl) {
-        return AsyncReporter.create(
-            URLConnectionSender.create(
-                postZipkinSpansBaseUrl + (postZipkinSpansBaseUrl.endsWith("/") ? "" : "/") + "api/v2/spans"
-            )
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void spanStarted(Span span) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void spanSampled(Span span) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean shouldReportCompletedSpan(Span span) {
-        // We only want to send the span if it was sampled.
-        return span.isSampleable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void spanCompleted(Span span) {
-        if (!shouldReportCompletedSpan(span)) {
-            return;
-        }
-
-        try {
-            zipkin2.Span zipkinSpan = zipkinSpanConverter.convertWingtipsSpanToZipkinSpan(span, zipkinEndpoint);
-            zipkinSpanReporter.report(zipkinSpan);
-        }
-        catch(Throwable ex) {
-            long currentBadSpanCount = spanHandlingErrorCounter.incrementAndGet();
-
-            // Only log once every MIN_SPAN_HANDLING_ERROR_LOG_INTERVAL_MILLIS time interval to prevent log spam from a malicious (or broken) caller.
-            long currentTimeMillis = System.currentTimeMillis();
-            long timeSinceLastLogMsgMillis = currentTimeMillis - lastSpanHandlingErrorLogTimeEpochMillis;
-            if (timeSinceLastLogMsgMillis >= MIN_SPAN_HANDLING_ERROR_LOG_INTERVAL_MILLIS) {
-                // We're not synchronizing the read and write to lastSpanHandlingErrorLogTimeEpochMillis, and that's ok. If we get a few extra
-                //      log messages due to a race condition it's not the end of the world - we're still satisfying the goal of not allowing a
-                //      malicious caller to endlessly spam the logs.
-                lastSpanHandlingErrorLogTimeEpochMillis = currentTimeMillis;
-
-                String exAsString = ex.toString();
-                zipkinConversionOrReportingErrorLogger.warn(
-                    "There have been {} spans that were not Zipkin compatible, or that experienced an error during span handling. Latest example: "
-                    + "wingtips_span_with_error=\"{}\", conversion_or_handling_error=\"{}\"",
-                    currentBadSpanCount, span.toKeyValueString(), exAsString, ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

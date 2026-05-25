@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.Supplier;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class SupplierWithTracing<U> implements Supplier<U> {
 
     protected final Supplier<U> origSupplier;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class SupplierWithTracing<U> implements Supplier<U> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public SupplierWithTracing(Supplier<U> origSupplier,
-                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origSupplier,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public SupplierWithTracing(Supplier<U> origSupplier, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origSupplier, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class SupplierWithTracing<U> implements Supplier<U> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public SupplierWithTracing(Supplier<U> origSupplier,
-                               Deque<Span> spanStackForExecution,
-                               Map<String, String> mdcContextMapForExecution) {
+    public SupplierWithTracing(Supplier<U> origSupplier, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origSupplier == null)
             throw new IllegalArgumentException("origSupplier cannot be null");
-
         this.origSupplier = origSupplier;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class SupplierWithTracing<U> implements Supplier<U> {
      * @see SupplierWithTracing
      */
     public static <U> SupplierWithTracing<U> withTracing(Supplier<U> origSupplier) {
-        return new SupplierWithTracing<>(origSupplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class SupplierWithTracing<U> implements Supplier<U> {
      * @see SupplierWithTracing#SupplierWithTracing(Supplier, Pair)
      * @see SupplierWithTracing
      */
-    public static <U> SupplierWithTracing<U> withTracing(Supplier<U> origSupplier,
-                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new SupplierWithTracing<>(origSupplier, originalThreadInfo);
+    public static <U> SupplierWithTracing<U> withTracing(Supplier<U> origSupplier, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,23 +131,12 @@ public class SupplierWithTracing<U> implements Supplier<U> {
      * @see SupplierWithTracing#SupplierWithTracing(Supplier, Deque, Map)
      * @see SupplierWithTracing
      */
-    public static <U> SupplierWithTracing<U> withTracing(Supplier<U> origSupplier,
-                                                         Deque<Span> spanStackForExecution,
-                                                         Map<String, String> mdcContextMapForExecution) {
-        return new SupplierWithTracing<>(origSupplier, spanStackForExecution, mdcContextMapForExecution);
+    public static <U> SupplierWithTracing<U> withTracing(Supplier<U> origSupplier, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public U get() {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origSupplier.get();
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

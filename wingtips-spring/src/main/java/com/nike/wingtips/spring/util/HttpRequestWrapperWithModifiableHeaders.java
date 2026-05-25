@@ -3,7 +3,6 @@ package com.nike.wingtips.spring.util;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.support.HttpRequestWrapper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +25,6 @@ public class HttpRequestWrapperWithModifiableHeaders extends HttpRequestWrapper 
      */
     public HttpRequestWrapperWithModifiableHeaders(HttpRequest request) {
         super(request);
-
         modifiableHeaders = new HttpHeaders();
         for (Map.Entry<String, List<String>> origHeaderEntry : request.getHeaders().entrySet()) {
             modifiableHeaders.put(origHeaderEntry.getKey(), new ArrayList<>(origHeaderEntry.getValue()));
@@ -38,6 +36,6 @@ public class HttpRequestWrapperWithModifiableHeaders extends HttpRequestWrapper 
      */
     @Override
     public HttpHeaders getHeaders() {
-        return modifiableHeaders;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -4,25 +4,24 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
 import org.springframework.util.concurrent.SuccessCallback;
-
 import java.util.Deque;
 import java.util.Map;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
 /**
- * A {@link SuccessCallback} that wraps the given original so that the given distributed tracing and MDC information is 
- * registered with the thread and therefore available during execution and unregistered after execution. 
+ * A {@link SuccessCallback} that wraps the given original so that the given distributed tracing and MDC information is
+ * registered with the thread and therefore available during execution and unregistered after execution.
  */
 @SuppressWarnings("WeakerAccess")
 public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
 
     protected final SuccessCallback<T> origSuccessCallback;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public SuccessCallbackWithTracing(SuccessCallback<T> origSuccessCallback,
-                                      Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origSuccessCallback,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public SuccessCallbackWithTracing(SuccessCallback<T> origSuccessCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origSuccessCallback, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public SuccessCallbackWithTracing(SuccessCallback<T> origSuccessCallback,
-                                      Deque<Span> spanStackForExecution,
-                                      Map<String, String> mdcContextMapForExecution) {
+    public SuccessCallbackWithTracing(SuccessCallback<T> origSuccessCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origSuccessCallback == null)
             throw new IllegalArgumentException("origSuccessCallback cannot be null");
-
         this.origSuccessCallback = origSuccessCallback;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
      * @see SuccessCallbackWithTracing
      */
     public static <T> SuccessCallbackWithTracing<T> withTracing(SuccessCallback<T> origSuccessCallback) {
-        return new SuccessCallbackWithTracing<>(origSuccessCallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
      * @see SuccessCallbackWithTracing#SuccessCallbackWithTracing(SuccessCallback, Pair)
      * @see SuccessCallbackWithTracing
      */
-    public static <T> SuccessCallbackWithTracing<T> withTracing(SuccessCallback<T> origSuccessCallback,
-                                                         Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new SuccessCallbackWithTracing<>(origSuccessCallback, originalThreadInfo);
+    public static <T> SuccessCallbackWithTracing<T> withTracing(SuccessCallback<T> origSuccessCallback, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,24 +131,13 @@ public class SuccessCallbackWithTracing<T> implements SuccessCallback<T> {
      * @see SuccessCallbackWithTracing#SuccessCallbackWithTracing(SuccessCallback, Deque, Map)
      * @see SuccessCallbackWithTracing
      */
-    public static <T> SuccessCallbackWithTracing<T> withTracing(SuccessCallback<T> origSuccessCallback,
-                                                         Deque<Span> spanStackForExecution,
-                                                         Map<String, String> mdcContextMapForExecution) {
-        return new SuccessCallbackWithTracing<>(origSuccessCallback, spanStackForExecution, mdcContextMapForExecution);
+    public static <T> SuccessCallbackWithTracing<T> withTracing(SuccessCallback<T> origSuccessCallback, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onSuccess(T result) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origSuccessCallback.onSuccess(result);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

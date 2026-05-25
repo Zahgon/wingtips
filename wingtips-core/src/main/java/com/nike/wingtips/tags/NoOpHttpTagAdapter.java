@@ -2,7 +2,6 @@ package com.nike.wingtips.tags;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
 
 /**
@@ -21,66 +20,78 @@ public class NoOpHttpTagAdapter<REQ, RES> extends HttpTagAndSpanNamingAdapter<RE
      */
     @SuppressWarnings("unchecked")
     public static <REQ, RES> NoOpHttpTagAdapter<REQ, RES> getDefaultInstance() {
-        return (NoOpHttpTagAdapter<REQ, RES>) DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getErrorResponseTagValue(@Nullable RES response) {
-        return null;
+    @Nullable
+    public String getErrorResponseTagValue(@Nullable RES response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUrl(@Nullable REQ request) {
-        return null;
+    @Nullable
+    public String getRequestUrl(@Nullable REQ request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestPath(@Nullable REQ request) {
-        return null;
+    @Nullable
+    public String getRequestPath(@Nullable REQ request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Integer getResponseHttpStatus(@Nullable RES response) {
-        return null;
+    @Nullable
+    public Integer getResponseHttpStatus(@Nullable RES response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestHttpMethod(@Nullable REQ request) {
-        return null;
+    @Nullable
+    public String getRequestHttpMethod(@Nullable REQ request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getHeaderSingleValue(@Nullable REQ request, @NotNull String headerKey) {
-        return null;
+    @Nullable
+    public String getHeaderSingleValue(@Nullable REQ request, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable List<String> getHeaderMultipleValue(@Nullable REQ request, @NotNull String headerKey) {
-        return null;
+    @Nullable
+    public List<String> getHeaderMultipleValue(@Nullable REQ request, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getSpanNamePrefix(@Nullable REQ request) {
-        return null;
+    @Nullable
+    public String getSpanNamePrefix(@Nullable REQ request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getInitialSpanName(@Nullable REQ request) {
-        return null;
+    @Nullable
+    public String getInitialSpanName(@Nullable REQ request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getFinalSpanName(@Nullable REQ request, @Nullable RES response) {
-        return null;
+    @Nullable
+    public String getFinalSpanName(@Nullable REQ request, @Nullable RES response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUriPathTemplate(@Nullable REQ request, @Nullable RES response) {
-        return null;
+    @Nullable
+    public String getRequestUriPathTemplate(@Nullable REQ request, @Nullable RES response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getSpanHandlerTagValue(@Nullable REQ request, @Nullable RES response) {
-        return null;
+    @Nullable
+    public String getSpanHandlerTagValue(@Nullable REQ request, @Nullable RES response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

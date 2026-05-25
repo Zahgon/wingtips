@@ -41,6 +41,7 @@ import com.nike.wingtips.Tracer;
  * <p>ALSO NOTE: Most app-level developers should not need to worry about this at all.
  */
 public enum TracerManagedSpanStatus {
+
     /**
      * Represents a managed root span that is also the {@link Tracer#getCurrentSpan()}. Managed root span in this
      * context means it is the bottom-most span in {@link Tracer}'s span stack, it does not have any relationship
@@ -71,6 +72,7 @@ public enum TracerManagedSpanStatus {
     UNMANAGED_SPAN(false, false);
 
     private final boolean managedByTracerForThisThread;
+
     private final boolean currentSpanForThisThread;
 
     TracerManagedSpanStatus(boolean managedByTracerForThisThread, boolean currentSpanForThisThread) {
@@ -84,7 +86,7 @@ public enum TracerManagedSpanStatus {
      * a loose span not found in {@link Tracer}'s span stack for the current thread).
      */
     public boolean isManagedByTracerForThisThread() {
-        return managedByTracerForThisThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -93,6 +95,6 @@ public enum TracerManagedSpanStatus {
      * Tracer#completeRequestSpan()} is called.
      */
     public boolean isCurrentSpanForThisThread() {
-        return currentSpanForThisThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

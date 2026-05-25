@@ -2,7 +2,6 @@ package com.nike.wingtips.spring.util;
 
 import com.nike.wingtips.Span;
 import com.nike.wingtips.http.HttpObjectForPropagation;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMessage;
 
@@ -10,7 +9,7 @@ import org.springframework.http.HttpMessage;
  * An implementation of {@link HttpObjectForPropagation} that knows how to set headers on Spring {@link HttpHeaders}
  * objects. This allows you to use the {@link
  * com.nike.wingtips.http.HttpRequestTracingUtils#propagateTracingHeaders(HttpObjectForPropagation, Span)} helper
- * method with Spring {@link HttpHeaders}s. 
+ * method with Spring {@link HttpHeaders}s.
  *
  * @author Nic Munroe
  */
@@ -30,14 +29,11 @@ public class HttpHeadersForPropagation implements HttpObjectForPropagation {
     }
 
     protected static HttpHeaders extractHttpHeaders(HttpMessage httpMessage) {
-        if (httpMessage == null) {
-            throw new IllegalArgumentException("httpMessage cannot be null");
-        }
-        return httpMessage.getHeaders();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setHeader(String headerKey, String headerValue) {
-        httpHeaders.set(headerKey, headerValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

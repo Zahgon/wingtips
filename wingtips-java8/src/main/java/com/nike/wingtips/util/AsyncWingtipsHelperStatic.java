@@ -7,10 +7,8 @@ import com.nike.wingtips.util.AsyncWingtipsHelper.CheckedRunnable;
 import com.nike.wingtips.util.asynchelperwrapper.ExecutorServiceWithTracing;
 import com.nike.wingtips.util.asynchelperwrapper.ScheduledExecutorServiceWithTracing;
 import com.nike.wingtips.util.operationwrapper.OperationWrapperOptions;
-
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -25,7 +23,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
 
 /**
@@ -63,7 +60,7 @@ import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
  *   import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.executorServiceWithTracing;
  *
  *   // ...
- *   
+ *
  *   Executor executor = executorServiceWithTracing(Executors.newCachedThreadPool());
  *
  *   executor.execute(new Runnable() {
@@ -93,7 +90,7 @@ import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
  *     import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.runnableWithTracing;
  *
  *     // ...
- *     
+ *
  *     TracingState tracingInfo = requestContext.getTracingInfo();
  *     runnableWithTracing(
  *         () -> {
@@ -102,7 +99,7 @@ import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
  *         tracingInfo
  *     ).run();
  * </pre>
- * 
+ *
  * <p>If you want to use the link and unlink methods manually to wrap some chunk of code, the general procedure looks
  * like this:
  * <pre>
@@ -130,7 +127,7 @@ import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
  * code could be the more compact {@code withTracing(...)} rather than {@code runnableWithTracing(...)}. If you need
  * multiple tracing-wrapped types in the same class then the slightly longer-named methods in this helper class can
  * be used to disambiguate.
- * 
+ *
  * <p>WARNING: Be careful with the manual {@code linkTracingToCurrentThread(...)} method to link tracing and MDC.
  * If you fail to guarantee the associated unlink at the end then you risk having traces stomp on each other or having
  * other weird interactions occur that you wouldn't expect or predict. This can mess up your tracing, so before you use
@@ -144,7 +141,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelper.DEFAULT_IMPL;
 public class AsyncWingtipsHelperStatic {
 
     // Intentionally protected - use the static methods.
-    protected AsyncWingtipsHelperStatic() { /* do nothing */ }
+    protected AsyncWingtipsHelperStatic() {
+        /* do nothing */
+    }
 
     /**
      * @return A {@link Runnable} that wraps the given original so that the <b>current thread's</b> tracing and MDC
@@ -155,7 +154,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static Runnable runnableWithTracing(Runnable runnable) {
-        return DEFAULT_IMPL.runnableWithTracing(runnable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -164,9 +163,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static Runnable runnableWithTracing(Runnable runnable,
-                                               Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return DEFAULT_IMPL.runnableWithTracing(runnable, threadInfoToLink);
+    public static Runnable runnableWithTracing(Runnable runnable, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -174,10 +172,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static Runnable runnableWithTracing(Runnable runnable,
-                                               Deque<Span> spanStackToLink,
-                                               Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.runnableWithTracing(runnable, spanStackToLink, mdcContextMapToLink);
+    public static Runnable runnableWithTracing(Runnable runnable, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -189,7 +185,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <U> Callable<U> callableWithTracing(Callable<U> callable) {
-        return DEFAULT_IMPL.callableWithTracing(callable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -198,9 +194,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <U> Callable<U> callableWithTracing(Callable<U> callable,
-                                                      Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return DEFAULT_IMPL.callableWithTracing(callable, threadInfoToLink);
+    public static <U> Callable<U> callableWithTracing(Callable<U> callable, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,10 +203,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <U> Callable<U> callableWithTracing(Callable<U> callable,
-                                                      Deque<Span> spanStackToLink,
-                                                      Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.callableWithTracing(callable, spanStackToLink, mdcContextMapToLink);
+    public static <U> Callable<U> callableWithTracing(Callable<U> callable, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,7 +216,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <U> Supplier<U> supplierWithTracing(Supplier<U> supplier) {
-        return DEFAULT_IMPL.supplierWithTracing(supplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -232,9 +225,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <U> Supplier<U> supplierWithTracing(Supplier<U> supplier,
-                                                      Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return DEFAULT_IMPL.supplierWithTracing(supplier, threadInfoToLink);
+    public static <U> Supplier<U> supplierWithTracing(Supplier<U> supplier, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -242,10 +234,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <U> Supplier<U> supplierWithTracing(Supplier<U> supplier,
-                                                      Deque<Span> spanStackToLink,
-                                                      Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.supplierWithTracing(supplier, spanStackToLink, mdcContextMapToLink);
+    public static <U> Supplier<U> supplierWithTracing(Supplier<U> supplier, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -257,7 +247,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T, U> Function<T, U> functionWithTracing(Function<T, U> fn) {
-        return DEFAULT_IMPL.functionWithTracing(fn);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -266,11 +256,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T, U> Function<T, U> functionWithTracing(
-        Function<T, U> fn,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return DEFAULT_IMPL.functionWithTracing(fn, threadInfoToLink);
+    public static <T, U> Function<T, U> functionWithTracing(Function<T, U> fn, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -278,10 +265,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T, U> Function<T, U> functionWithTracing(Function<T, U> fn,
-                                                            Deque<Span> spanStackToLink,
-                                                            Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.functionWithTracing(fn, spanStackToLink, mdcContextMapToLink);
+    public static <T, U> Function<T, U> functionWithTracing(Function<T, U> fn, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -293,7 +278,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T, U, R> BiFunction<T, U, R> biFunctionWithTracing(BiFunction<T, U, R> fn) {
-        return DEFAULT_IMPL.biFunctionWithTracing(fn);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -302,11 +287,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T, U, R> BiFunction<T, U, R> biFunctionWithTracing(
-        BiFunction<T, U, R> fn,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return DEFAULT_IMPL.biFunctionWithTracing(fn, threadInfoToLink);
+    public static <T, U, R> BiFunction<T, U, R> biFunctionWithTracing(BiFunction<T, U, R> fn, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -314,10 +296,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T, U, R> BiFunction<T, U, R> biFunctionWithTracing(BiFunction<T, U, R> fn,
-                                                                      Deque<Span> spanStackToLink,
-                                                                      Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.biFunctionWithTracing(fn, spanStackToLink, mdcContextMapToLink);
+    public static <T, U, R> BiFunction<T, U, R> biFunctionWithTracing(BiFunction<T, U, R> fn, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -329,7 +309,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T> Consumer<T> consumerWithTracing(Consumer<T> consumer) {
-        return DEFAULT_IMPL.consumerWithTracing(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -338,9 +318,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T> Consumer<T> consumerWithTracing(Consumer<T> consumer,
-                                                      Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return DEFAULT_IMPL.consumerWithTracing(consumer, threadInfoToLink);
+    public static <T> Consumer<T> consumerWithTracing(Consumer<T> consumer, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -348,10 +327,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T> Consumer<T> consumerWithTracing(Consumer<T> consumer,
-                                                      Deque<Span> spanStackToLink,
-                                                      Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.consumerWithTracing(consumer, spanStackToLink, mdcContextMapToLink);
+    public static <T> Consumer<T> consumerWithTracing(Consumer<T> consumer, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -363,7 +340,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T, U> BiConsumer<T, U> biConsumerWithTracing(BiConsumer<T, U> biConsumer) {
-        return DEFAULT_IMPL.biConsumerWithTracing(biConsumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -372,11 +349,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T, U> BiConsumer<T, U> biConsumerWithTracing(
-        BiConsumer<T, U> biConsumer,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return DEFAULT_IMPL.biConsumerWithTracing(biConsumer, threadInfoToLink);
+    public static <T, U> BiConsumer<T, U> biConsumerWithTracing(BiConsumer<T, U> biConsumer, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -384,10 +358,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T, U> BiConsumer<T, U> biConsumerWithTracing(BiConsumer<T, U> biConsumer,
-                                                                Deque<Span> spanStackToLink,
-                                                                Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.biConsumerWithTracing(biConsumer, spanStackToLink, mdcContextMapToLink);
+    public static <T, U> BiConsumer<T, U> biConsumerWithTracing(BiConsumer<T, U> biConsumer, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -399,7 +371,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T> Predicate<T> predicateWithTracing(Predicate<T> predicate) {
-        return DEFAULT_IMPL.predicateWithTracing(predicate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -408,9 +380,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T> Predicate<T> predicateWithTracing(Predicate<T> predicate,
-                                                        Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
-        return DEFAULT_IMPL.predicateWithTracing(predicate, threadInfoToLink);
+    public static <T> Predicate<T> predicateWithTracing(Predicate<T> predicate, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -418,10 +389,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T> Predicate<T> predicateWithTracing(Predicate<T> predicate,
-                                                        Deque<Span> spanStackToLink,
-                                                        Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.predicateWithTracing(predicate, spanStackToLink, mdcContextMapToLink);
+    public static <T> Predicate<T> predicateWithTracing(Predicate<T> predicate, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -433,7 +402,7 @@ public class AsyncWingtipsHelperStatic {
      * Tracer#getCurrentSpanStackCopy()} and {@link MDC#getCopyOfContextMap()}.
      */
     public static <T, U> BiPredicate<T, U> biPredicateWithTracing(BiPredicate<T, U> biPredicate) {
-        return DEFAULT_IMPL.biPredicateWithTracing(biPredicate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -442,11 +411,8 @@ public class AsyncWingtipsHelperStatic {
      * execution. You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static <T, U> BiPredicate<T, U> biPredicateWithTracing(
-        BiPredicate<T, U> biPredicate,
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return DEFAULT_IMPL.biPredicateWithTracing(biPredicate, threadInfoToLink);
+    public static <T, U> BiPredicate<T, U> biPredicateWithTracing(BiPredicate<T, U> biPredicate, Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -454,10 +420,8 @@ public class AsyncWingtipsHelperStatic {
      * information is registered with the thread and therefore available during execution and unregistered after
      * execution.
      */
-    public static <T, U> BiPredicate<T, U> biPredicateWithTracing(BiPredicate<T, U> biPredicate,
-                                                                  Deque<Span> spanStackToLink,
-                                                                  Map<String, String> mdcContextMapToLink) {
-        return DEFAULT_IMPL.biPredicateWithTracing(biPredicate, spanStackToLink, mdcContextMapToLink);
+    public static <T, U> BiPredicate<T, U> biPredicateWithTracing(BiPredicate<T, U> biPredicate, Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -471,7 +435,7 @@ public class AsyncWingtipsHelperStatic {
      * {@link Runnable}/{@link Callable} should *not* automatically inherit the calling thread's tracing state!
      */
     public static ExecutorServiceWithTracing executorServiceWithTracing(ExecutorService delegate) {
-        return DEFAULT_IMPL.executorServiceWithTracing(delegate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -484,10 +448,8 @@ public class AsyncWingtipsHelperStatic {
      * off background threads that aren't tied to a specific trace, or in any other situation where an executed
      * {@link Runnable}/{@link Callable} should *not* automatically inherit the calling thread's tracing state!
      */
-    public static ScheduledExecutorServiceWithTracing scheduledExecutorServiceWithTracing(
-        ScheduledExecutorService delegate
-    ) {
-        return DEFAULT_IMPL.scheduledExecutorServiceWithTracing(delegate);
+    public static ScheduledExecutorServiceWithTracing scheduledExecutorServiceWithTracing(ScheduledExecutorService delegate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -511,10 +473,8 @@ public class AsyncWingtipsHelperStatic {
      * that after calling that unlink method the thread state is exactly as it was right *before* calling this link
      * method. If we returned the original span stack this contract guarantee could be violated).
      */
-    public static TracingState linkTracingToCurrentThread(
-        Pair<Deque<Span>, Map<String, String>> threadInfoToLink
-    ) {
-        return DEFAULT_IMPL.linkTracingToCurrentThread(threadInfoToLink);
+    public static TracingState linkTracingToCurrentThread(Pair<Deque<Span>, Map<String, String>> threadInfoToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -537,11 +497,8 @@ public class AsyncWingtipsHelperStatic {
      * that after calling that unlink method the thread state is exactly as it was right *before* calling this link
      * method. If we returned the original span stack this contract guarantee could be violated).
      */
-    public static TracingState linkTracingToCurrentThread(
-        Deque<Span> spanStackToLink,
-        Map<String, String> mdcContextMapToLink
-    ) {
-        return DEFAULT_IMPL.linkTracingToCurrentThread(spanStackToLink, mdcContextMapToLink);
+    public static TracingState linkTracingToCurrentThread(Deque<Span> spanStackToLink, Map<String, String> mdcContextMapToLink) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -550,10 +507,8 @@ public class AsyncWingtipsHelperStatic {
      * #unlinkTracingFromCurrentThread(Deque, Map)} will be called with both arguments null. You can pass in a {@link
      * TracingState} for clearer less verbose code since it extends {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public static void unlinkTracingFromCurrentThread(
-        Pair<Deque<Span>, Map<String, String>> threadInfoToResetFor
-    ) {
-        DEFAULT_IMPL.unlinkTracingFromCurrentThread(threadInfoToResetFor);
+    public static void unlinkTracingFromCurrentThread(Pair<Deque<Span>, Map<String, String>> threadInfoToResetFor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -563,9 +518,8 @@ public class AsyncWingtipsHelperStatic {
      * info is null then the MDC info will *not* be reset. So if both are null then when this method finishes the trace
      * stack and MDC will be left in a blank state.
      */
-    public static void unlinkTracingFromCurrentThread(Deque<Span> spanStackToResetFor,
-                                                      Map<String, String> mdcContextMapToResetFor) {
-        DEFAULT_IMPL.unlinkTracingFromCurrentThread(spanStackToResetFor, mdcContextMapToResetFor);
+    public static void unlinkTracingFromCurrentThread(Deque<Span> spanStackToResetFor, Map<String, String> mdcContextMapToResetFor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -636,11 +590,8 @@ public class AsyncWingtipsHelperStatic {
      * at the time this method is called), and that new span will be automatically completed when the future completes,
      * and tagged based on the given options.
      */
-    public static <T> CompletableFuture<T> wrapCompletableFutureWithSpan(
-        @NotNull OperationWrapperOptions<T> options,
-        @NotNull Supplier<CompletableFuture<T>> supplier
-    ) {
-        return DEFAULT_IMPL.wrapCompletableFutureWithSpan(options, supplier);
+    public static <T> CompletableFuture<T> wrapCompletableFutureWithSpan(@NotNull OperationWrapperOptions<T> options, @NotNull Supplier<CompletableFuture<T>> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -679,11 +630,8 @@ public class AsyncWingtipsHelperStatic {
      * @param runnable The runnable that you want executed and wrapped with a new span. {@link Runnable#run()}
      * will be called as part of this method. This cannot be null.
      */
-    public static void wrapRunnableWithSpan(
-        @NotNull OperationWrapperOptions<?> options,
-        @NotNull Runnable runnable
-    ) {
-        DEFAULT_IMPL.wrapRunnableWithSpan(options, runnable);
+    public static void wrapRunnableWithSpan(@NotNull OperationWrapperOptions<?> options, @NotNull Runnable runnable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -722,11 +670,8 @@ public class AsyncWingtipsHelperStatic {
      * @param runnable The checked runnable that you want executed and wrapped with a new span. {@link
      * CheckedRunnable#run()} will be called as part of this method. This cannot be null.
      */
-    public static void wrapCheckedRunnableWithSpan(
-        @NotNull OperationWrapperOptions<?> options,
-        @NotNull CheckedRunnable runnable
-    ) throws Exception {
-        DEFAULT_IMPL.wrapCheckedRunnableWithSpan(options, runnable);
+    public static void wrapCheckedRunnableWithSpan(@NotNull OperationWrapperOptions<?> options, @NotNull CheckedRunnable runnable) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -768,11 +713,8 @@ public class AsyncWingtipsHelperStatic {
      * @param <T> The type parameter for the {@link Supplier}.
      * @return The result of calling {@link Supplier#get()} on the given supplier.
      */
-    public static <T> T wrapSupplierWithSpan(
-        @NotNull OperationWrapperOptions<T> options,
-        @NotNull Supplier<T> supplier
-    ) {
-        return DEFAULT_IMPL.wrapSupplierWithSpan(options, supplier);
+    public static <T> T wrapSupplierWithSpan(@NotNull OperationWrapperOptions<T> options, @NotNull Supplier<T> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -814,11 +756,7 @@ public class AsyncWingtipsHelperStatic {
      * @param <T> The type parameter for the {@link Callable}.
      * @return The result of calling {@link Callable#call()} on the given callable.
      */
-    public static <T> T wrapCallableWithSpan(
-        @NotNull OperationWrapperOptions<T> options,
-        @NotNull Callable<T> callable
-    ) throws Exception {
-        return DEFAULT_IMPL.wrapCallableWithSpan(options, callable);
+    public static <T> T wrapCallableWithSpan(@NotNull OperationWrapperOptions<T> options, @NotNull Callable<T> callable) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

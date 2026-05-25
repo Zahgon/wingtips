@@ -4,9 +4,7 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.asynchelperwrapper.RunnableWithTracing;
-
 import org.jetbrains.annotations.Nullable;
-
 import java.util.Deque;
 import java.util.Map;
 
@@ -26,6 +24,7 @@ public class TracingState extends Pair<Deque<Span>, Map<String, String>> {
      * The span stack associated with this tracing state.
      */
     public final Deque<Span> spanStack;
+
     /**
      * The MDC context associated with this tracing state.
      */
@@ -51,7 +50,7 @@ public class TracingState extends Pair<Deque<Span>, Map<String, String>> {
      * pass tracing state across thread boundaries.
      */
     public static TracingState getCurrentThreadTracingState() {
-        return Tracer.getInstance().getCurrentTracingStateCopy();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -59,7 +58,7 @@ public class TracingState extends Pair<Deque<Span>, Map<String, String>> {
      */
     @Override
     public Deque<Span> getLeft() {
-        return spanStack;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -67,7 +66,7 @@ public class TracingState extends Pair<Deque<Span>, Map<String, String>> {
      */
     @Override
     public Map<String, String> getRight() {
-        return mdcInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -75,18 +74,15 @@ public class TracingState extends Pair<Deque<Span>, Map<String, String>> {
      */
     @Override
     public Map<String, String> setValue(Map<String, String> value) {
-        throw new UnsupportedOperationException("TracingState is immutable - please create a new TracingState instead");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The "active" (a.k.a. "current") span from {@link #spanStack}, or null if {@link #spanStack} is null
      * or empty.
      */
-    public @Nullable Span getActiveSpan() {
-        if (spanStack == null) {
-            return null;
-        }
-
-        return spanStack.peek();
+    @Nullable
+    public Span getActiveSpan() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

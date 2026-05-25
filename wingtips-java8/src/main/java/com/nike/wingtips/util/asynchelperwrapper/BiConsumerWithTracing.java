@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.BiConsumer;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
 
     protected final BiConsumer<T, U> origBiConsumer;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public BiConsumerWithTracing(BiConsumer<T, U> origBiConsumer,
-                                 Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origBiConsumer,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public BiConsumerWithTracing(BiConsumer<T, U> origBiConsumer, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origBiConsumer, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public BiConsumerWithTracing(BiConsumer<T, U> origBiConsumer,
-                                 Deque<Span> spanStackForExecution,
-                                 Map<String, String> mdcContextMapForExecution) {
+    public BiConsumerWithTracing(BiConsumer<T, U> origBiConsumer, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origBiConsumer == null)
             throw new IllegalArgumentException("origBiConsumer cannot be null");
-
         this.origBiConsumer = origBiConsumer;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
      * @see BiConsumerWithTracing
      */
     public static <T, U> BiConsumerWithTracing<T, U> withTracing(BiConsumer<T, U> origBiConsumer) {
-        return new BiConsumerWithTracing<>(origBiConsumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,11 +111,8 @@ public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
      * @see BiConsumerWithTracing#BiConsumerWithTracing(BiConsumer, Pair)
      * @see BiConsumerWithTracing
      */
-    public static <T, U> BiConsumerWithTracing<T, U> withTracing(
-        BiConsumer<T, U> origBiConsumer,
-        Pair<Deque<Span>, Map<String, String>> originalThreadInfo
-    ) {
-        return new BiConsumerWithTracing<>(origBiConsumer, originalThreadInfo);
+    public static <T, U> BiConsumerWithTracing<T, U> withTracing(BiConsumer<T, U> origBiConsumer, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,23 +131,12 @@ public class BiConsumerWithTracing<T, U> implements BiConsumer<T, U> {
      * @see BiConsumerWithTracing#BiConsumerWithTracing(BiConsumer, Deque, Map)
      * @see BiConsumerWithTracing
      */
-    public static <T, U> BiConsumerWithTracing<T, U> withTracing(BiConsumer<T, U> origBiConsumer,
-                                                                 Deque<Span> spanStackForExecution,
-                                                                 Map<String, String> mdcContextMapForExecution) {
-        return new BiConsumerWithTracing<>(origBiConsumer, spanStackForExecution, mdcContextMapForExecution);
+    public static <T, U> BiConsumerWithTracing<T, U> withTracing(BiConsumer<T, U> origBiConsumer, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void accept(T t, U u) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origBiConsumer.accept(t, u);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

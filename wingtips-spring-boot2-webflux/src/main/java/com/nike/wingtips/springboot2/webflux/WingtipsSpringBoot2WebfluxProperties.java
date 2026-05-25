@@ -5,9 +5,7 @@ import com.nike.wingtips.spring.webflux.server.SpringWebfluxServerRequestTagAdap
 import com.nike.wingtips.spring.webflux.server.WingtipsSpringWebfluxWebFilter;
 import com.nike.wingtips.tags.OpenTracingHttpTagStrategy;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.util.List;
 
 /**
@@ -73,58 +71,64 @@ import java.util.List;
  */
 @ConfigurationProperties("wingtips")
 public class WingtipsSpringBoot2WebfluxProperties {
+
     private boolean wingtipsDisabled = false;
+
     private String userIdHeaderKeys;
+
     private Tracer.SpanLoggingRepresentation spanLoggingFormat;
+
     private String serverSideSpanTaggingStrategy;
+
     private String serverSideSpanTaggingAdapter;
+
     private boolean reactorEnabled = false;
 
     public boolean isWingtipsDisabled() {
-        return wingtipsDisabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWingtipsDisabled(String wingtipsDisabled) {
-        this.wingtipsDisabled = "true".equalsIgnoreCase(wingtipsDisabled);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getUserIdHeaderKeys() {
-        return userIdHeaderKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setUserIdHeaderKeys(String userIdHeaderKeys) {
-        this.userIdHeaderKeys = userIdHeaderKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Tracer.SpanLoggingRepresentation getSpanLoggingFormat() {
-        return spanLoggingFormat;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setSpanLoggingFormat(Tracer.SpanLoggingRepresentation spanLoggingFormat) {
-        this.spanLoggingFormat = spanLoggingFormat;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServerSideSpanTaggingStrategy() {
-        return serverSideSpanTaggingStrategy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setServerSideSpanTaggingStrategy(String serverSideSpanTaggingStrategy) {
-        this.serverSideSpanTaggingStrategy = serverSideSpanTaggingStrategy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServerSideSpanTaggingAdapter() {
-        return serverSideSpanTaggingAdapter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setServerSideSpanTaggingAdapter(String serverSideSpanTaggingAdapter) {
-        this.serverSideSpanTaggingAdapter = serverSideSpanTaggingAdapter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isReactorEnabled() {
-        return reactorEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setReactorEnabled(boolean reactorEnabled) {
-        this.reactorEnabled = reactorEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

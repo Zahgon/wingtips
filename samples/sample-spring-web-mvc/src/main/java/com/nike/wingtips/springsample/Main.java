@@ -1,7 +1,6 @@
 package com.nike.wingtips.springsample;
 
 import com.nike.wingtips.servlet.RequestTracingFilter;
-
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.servlet.FilterHolder;
 import org.eclipse.jetty.servlet.ServletContextHandler;
@@ -16,12 +15,9 @@ import org.springframework.web.context.support.AnnotationConfigWebApplicationCon
 import org.springframework.web.servlet.DispatcherServlet;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
-
 import java.io.IOException;
 import java.util.EnumSet;
-
 import javax.servlet.DispatcherType;
-
 import static com.nike.wingtips.servlet.RequestTracingFilter.USER_ID_HEADER_KEYS_LIST_INIT_PARAM_NAME;
 
 /**
@@ -32,40 +28,25 @@ import static com.nike.wingtips.servlet.RequestTracingFilter.USER_ID_HEADER_KEYS
 public class Main {
 
     public static final String PORT_SYSTEM_PROP_KEY = "springSample.server.port";
+
     public static final String USER_ID_HEADER_KEYS = "userid,altuserid";
+
     private static int actualServerPort;
 
     public static void main(String[] args) throws Exception {
-        Server server = createServer(Integer.parseInt(System.getProperty(PORT_SYSTEM_PROP_KEY, "8080")));
-
-        try {
-            server.start();
-            server.join();
-        }
-        finally {
-            server.destroy();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Server createServer(int port) throws Exception {
-        actualServerPort = port;
-        
-        Server server = new Server(port);
-        server.setHandler(generateServletContextHandler(generateWebAppContext()));
-
-        return server;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static ServletContextHandler generateServletContextHandler(
-        WebApplicationContext webappContext
-    ) throws IOException {
+    private static ServletContextHandler generateServletContextHandler(WebApplicationContext webappContext) throws IOException {
         ServletContextHandler contextHandler = new ServletContextHandler();
         contextHandler.setContextPath("/");
         contextHandler.addServlet(new ServletHolder(new DispatcherServlet(webappContext)), "/*");
         contextHandler.addEventListener(new ContextLoaderListener(webappContext));
-        FilterHolder requestTracingFilterHolder = contextHandler.addFilter(
-            RequestTracingFilter.class, "/*", EnumSet.allOf(DispatcherType.class)
-        );
+        FilterHolder requestTracingFilterHolder = contextHandler.addFilter(RequestTracingFilter.class, "/*", EnumSet.allOf(DispatcherType.class));
         requestTracingFilterHolder.setInitParameter(USER_ID_HEADER_KEYS_LIST_INIT_PARAM_NAME, USER_ID_HEADER_KEYS);
         return contextHandler;
     }
@@ -81,13 +62,13 @@ public class Main {
     @EnableWebMvc
     private static class SampleWebMvcConfig extends WebMvcConfigurerAdapter {
 
-        SampleWebMvcConfig() {}
+        SampleWebMvcConfig() {
+        }
 
         @Bean
         @Qualifier("serverPort")
         public int serverPort() {
-            return actualServerPort;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

@@ -8,7 +8,6 @@ import com.nike.wingtips.tags.HttpTagAndSpanNamingStrategy;
 import com.nike.wingtips.tags.NoOpHttpTagStrategy;
 import com.nike.wingtips.tags.OpenTracingHttpTagStrategy;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
-
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +19,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
-
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -115,23 +113,7 @@ public class WingtipsSpringBoot2WebfluxConfiguration {
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
     public WebFilter wingtipsSpringWebfluxWebFilter() {
-        if (wingtipsProperties.isWingtipsDisabled()) {
-            return null;
-        }
-
-        // Allow projects to completely override the filter that gets used if desired. If not overridden then create
-        //      a new one.
-        if (customSpringWebfluxWebFilter != null) {
-            return null;
-        }
-
-        // We need to create a new one.
-        return WingtipsSpringWebfluxWebFilter
-            .newBuilder()
-            .withUserIdHeaderKeys(extractUserIdHeaderKeysAsList(wingtipsProperties))
-            .withTagAndNamingStrategy(extractTagAndNamingStrategy(wingtipsProperties))
-            .withTagAndNamingAdapter(extractTagAndNamingAdapter(wingtipsProperties))
-            .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,82 +128,21 @@ public class WingtipsSpringBoot2WebfluxConfiguration {
      */
     @Bean
     public WingtipsReactorInitializer reactorInitializer() {
-        return new WingtipsReactorInitializer(wingtipsProperties.isReactorEnabled());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected @Nullable List<String> extractUserIdHeaderKeysAsList(WingtipsSpringBoot2WebfluxProperties props) {
-        if (props.getUserIdHeaderKeys() == null) {
-            return null;
-        }
-
-        return Stream
-            .of(props.getUserIdHeaderKeys().split(","))
-            .filter(StringUtils::isNotBlank)
-            .map(String::trim)
-            .collect(Collectors.toList());
+    @Nullable
+    protected List<String> extractUserIdHeaderKeysAsList(WingtipsSpringBoot2WebfluxProperties props) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected @Nullable HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> extractTagAndNamingStrategy(
-        WingtipsSpringBoot2WebfluxProperties props
-    ) {
-        String strategyName = props.getServerSideSpanTaggingStrategy();
-
-        if (StringUtils.isBlank(strategyName)) {
-            // Nothing specified, so return null to use the default.
-            return null;
-        }
-
-        // Check for a short-name match first.
-        if ("zipkin".equalsIgnoreCase(strategyName)) {
-            return ZipkinHttpTagStrategy.getDefaultInstance();
-        }
-
-        if("opentracing".equalsIgnoreCase(strategyName)) {
-            return OpenTracingHttpTagStrategy.getDefaultInstance();
-        }
-
-        if("none".equalsIgnoreCase(strategyName) || "noop".equalsIgnoreCase(strategyName)) {
-            return NoOpHttpTagStrategy.getDefaultInstance();
-        }
-
-        // At this point there was no short-name match. Try instantiating it by classname.
-        try {
-            //noinspection unchecked
-            return (HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse>)
-                Class.forName(strategyName).newInstance();
-        }
-        catch (Exception ex) {
-            // Couldn't instantiate by interpreting it as a class name. Return null so the default gets used.
-            logger.warn("Unable to match tagging strategy \"{}\". Using the default strategy (Zipkin)",
-                        strategyName, ex);
-            return null;
-        }
+    @Nullable
+    protected HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> extractTagAndNamingStrategy(WingtipsSpringBoot2WebfluxProperties props) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected @Nullable HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> extractTagAndNamingAdapter(
-        WingtipsSpringBoot2WebfluxProperties props
-    ) {
-        String adapterName = props.getServerSideSpanTaggingAdapter();
-
-        if (StringUtils.isBlank(adapterName)) {
-            // Nothing specified, so return null to use the default.
-            return null;
-        }
-
-        // There are no shortnames for the adapter like there are for strategy. Try instantiating by classname
-        try {
-            //noinspection unchecked
-            return (HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse>)
-                Class.forName(adapterName).newInstance();
-        }
-        catch (Exception ex) {
-            // Couldn't instantiate by interpreting it as a class name. Return null so the default gets used.
-            logger.warn(
-                "Unable to match tagging adapter \"{}\". "
-                + "Using the default adapter (SpringWebfluxServerRequestTagAdapter)",
-                adapterName, ex
-            );
-            return null;
-        }
+    @Nullable
+    protected HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> extractTagAndNamingAdapter(WingtipsSpringBoot2WebfluxProperties props) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

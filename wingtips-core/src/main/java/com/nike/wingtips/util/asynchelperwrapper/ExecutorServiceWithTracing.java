@@ -76,89 +76,75 @@ public class ExecutorServiceWithTracing implements ExecutorService {
      * @return {@code new ExecutorServiceWithTracing(delegate)}
      */
     public static ExecutorServiceWithTracing withTracing(ExecutorService delegate) {
-        return new ExecutorServiceWithTracing(delegate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        delegate.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Runnable> shutdownNow() {
-        return delegate.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isShutdown() {
-        return delegate.isShutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isTerminated() {
-        return delegate.isTerminated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
-        return delegate.awaitTermination(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Future<T> submit(Callable<T> task) {
-        return delegate.submit(new CallableWithTracing<>(task));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Future<T> submit(Runnable task, T result) {
-        return delegate.submit(new RunnableWithTracing(task), result);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Future<?> submit(Runnable task) {
-        return delegate.submit(new RunnableWithTracing(task));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks) throws InterruptedException {
-        return delegate.invokeAll(convertToCallableWithTracingList(tasks));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> List<Future<T>> invokeAll(
-        Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit
-    ) throws InterruptedException {
-        return delegate.invokeAll(convertToCallableWithTracingList(tasks), timeout, unit);
+    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> T invokeAny(Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException {
-        return delegate.invokeAny(convertToCallableWithTracingList(tasks));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> T invokeAny(
-        Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit
-    ) throws InterruptedException, ExecutionException, TimeoutException {
-        return delegate.invokeAny(convertToCallableWithTracingList(tasks), timeout, unit);
+    public <T> T invokeAny(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected <T> List<Callable<T>> convertToCallableWithTracingList(Collection<? extends Callable<T>> tasks) {
-        if (tasks == null) {
-            return null;
-        }
-
-        List<Callable<T>> tasksWithTracing = new ArrayList<>(tasks.size());
-        for (Callable<T> task : tasks) {
-            Callable<T> taskWithTracing = (task == null) ? null : new CallableWithTracing<>(task);
-            tasksWithTracing.add(taskWithTracing);
-        }
-
-        return tasksWithTracing;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void execute(Runnable command) {
-        delegate.execute(new RunnableWithTracing(command));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

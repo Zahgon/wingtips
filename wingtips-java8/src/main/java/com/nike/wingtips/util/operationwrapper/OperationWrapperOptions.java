@@ -9,10 +9,8 @@ import com.nike.wingtips.util.AsyncWingtipsHelperStatic;
 import com.nike.wingtips.util.TracingState;
 import com.nike.wingtips.util.spantagger.ErrorSpanTagger;
 import com.nike.wingtips.util.spantagger.SpanTagger;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 
@@ -47,11 +45,15 @@ public class OperationWrapperOptions<T> {
     /**
      * The {@link Span#getSpanName()} that will be used for the span surrounding the operation. Cannot be null.
      */
-    public final @NotNull String operationSpanName;
+    @NotNull
+    public final String operationSpanName;
+
     /**
      * The {@link SpanPurpose} that will be used for the span surrounding the operation. Cannot be null.
      */
-    public final @NotNull SpanPurpose spanPurpose;
+    @NotNull
+    public final SpanPurpose spanPurpose;
+
     /**
      * The {@link TracingState} that will be used as the parent for the span surrounding the operation.
      * May be null - if this is null then the tracing state that's on the thread when the {@code
@@ -59,7 +61,9 @@ public class OperationWrapperOptions<T> {
      * the thread has no tracing state, then a new root span (new trace) will be created instead as there is no
      * parent to use in that case.
      */
-    public final @Nullable TracingState parentTracingState;
+    @Nullable
+    public final TracingState parentTracingState;
+
     /**
      * This is used to add any arbitrary extra tags you want to the span surrounding the operation. {@link
      * SpanTagger#tagSpan(Span, Object)} will be called with the span surrounding the operation and the
@@ -70,7 +74,9 @@ public class OperationWrapperOptions<T> {
      * exception (in that case {@link #errorTagger} would also be executed). Therefore the {@link SpanTagger} you
      * provide must gracefully handle a null payload (the span will always be non-null).
      */
-    public final @Nullable SpanTagger<T> spanTagger;
+    @Nullable
+    public final SpanTagger<T> spanTagger;
+
     /**
      * This is used to perform any error tagging on the span surrounding the operation in the case where the operation
      * fails with an exception. {@link ErrorSpanTagger#tagSpanForError(Span, Throwable)} will be called with
@@ -84,7 +90,8 @@ public class OperationWrapperOptions<T> {
      * contrast to {@link #spanTagger}, which will always execute whether the operation completes normally or with
      * an exception.
      */
-    public final @Nullable ErrorSpanTagger errorTagger;
+    @Nullable
+    public final ErrorSpanTagger errorTagger;
 
     /**
      * Creates a new instance using the values stored in the given builder.
@@ -111,7 +118,7 @@ public class OperationWrapperOptions<T> {
      * @return A new {@link Builder} with the given span name and span purpose.
      */
     public static <T> Builder<T> newBuilder(@NotNull String operationSpanName, @NotNull SpanPurpose spanPurpose) {
-        return new Builder<>(operationSpanName, spanPurpose);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -121,11 +128,21 @@ public class OperationWrapperOptions<T> {
      * CompletableFuture<Foo>}, then this type parameter would be {@code Foo}.
      */
     public static class Builder<T> {
-        protected final @NotNull String operationSpanName;
-        protected final @NotNull SpanPurpose spanPurpose;
-        protected @Nullable TracingState parentTracingState;
-        protected @Nullable SpanTagger<T> spanTagger;
-        protected @Nullable ErrorSpanTagger errorTagger = ErrorSpanTagger.DEFAULT_IMPL;
+
+        @NotNull
+        protected final String operationSpanName;
+
+        @NotNull
+        protected final SpanPurpose spanPurpose;
+
+        @Nullable
+        protected TracingState parentTracingState;
+
+        @Nullable
+        protected SpanTagger<T> spanTagger;
+
+        @Nullable
+        protected ErrorSpanTagger errorTagger = ErrorSpanTagger.DEFAULT_IMPL;
 
         /**
          * Creates a new builder for {@link OperationWrapperOptions} with the given span name and span purpose, which
@@ -139,12 +156,10 @@ public class OperationWrapperOptions<T> {
             if (StringUtils.isBlank(operationSpanName)) {
                 throw new IllegalArgumentException("operationSpanName cannot be null, empty, or blank");
             }
-
             //noinspection ConstantConditions
             if (spanPurpose == null) {
                 throw new NullPointerException("spanPurpose cannot be null");
             }
-
             this.operationSpanName = operationSpanName;
             this.spanPurpose = spanPurpose;
         }
@@ -161,11 +176,9 @@ public class OperationWrapperOptions<T> {
          * wrap[Operation]WithSpan(...)} method is called to control the span's parent.
          * @return This builder instance.
          */
-        public @NotNull Builder<T> withParentTracingState(
-            @Nullable TracingState parentTracingState
-        ) {
-            this.parentTracingState = parentTracingState;
-            return this;
+        @NotNull
+        public Builder<T> withParentTracingState(@Nullable TracingState parentTracingState) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -182,11 +195,9 @@ public class OperationWrapperOptions<T> {
          * or null if you don't want any extra tagging performed.
          * @return This builder instance.
          */
-        public @NotNull Builder<T> withSpanTagger(
-            @Nullable SpanTagger<T> spanTagger
-        ) {
-            this.spanTagger = spanTagger;
-            return this;
+        @NotNull
+        public Builder<T> withSpanTagger(@Nullable SpanTagger<T> spanTagger) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -208,19 +219,16 @@ public class OperationWrapperOptions<T> {
          * error tagging performed.
          * @return This builder instance.
          */
-        public @NotNull Builder<T> withErrorTagger(
-            @Nullable ErrorSpanTagger errorTagger
-        ) {
-            this.errorTagger = errorTagger;
-            return this;
+        @NotNull
+        public Builder<T> withErrorTagger(@Nullable ErrorSpanTagger errorTagger) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
          * @return A new {@link OperationWrapperOptions} with its values set based on this builder instance.
          */
         public OperationWrapperOptions<T> build() {
-            return new OperationWrapperOptions<>(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

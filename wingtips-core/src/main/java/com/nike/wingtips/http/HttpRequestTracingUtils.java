@@ -6,14 +6,11 @@ import com.nike.wingtips.Span.SpanPurpose;
 import com.nike.wingtips.TraceAndSpanIdGenerator;
 import com.nike.wingtips.TraceHeaders;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.util.List;
-
 import static com.nike.wingtips.TraceHeaders.PARENT_SPAN_ID;
 import static com.nike.wingtips.TraceHeaders.SPAN_ID;
 import static com.nike.wingtips.TraceHeaders.TRACE_ID;
@@ -50,8 +47,7 @@ public class HttpRequestTracingUtils {
      * <p>See {@link #hasInvalidSpanIdBecauseCallerDidNotSendOne(Span)} for a helper that can be used to determine
      * if a span falls into this category.
      */
-    public static final String SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY =
-        "span_from_headers_caller_did_not_send_span_id";
+    public static final String SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY = "span_from_headers_caller_did_not_send_span_id";
 
     /**
      * The direct children of a span from {@link #fromRequestWithHeaders(RequestWithHeaders, List)} where the caller
@@ -64,8 +60,7 @@ public class HttpRequestTracingUtils {
      * <p>See {@link #hasInvalidParentIdBecauseCallerDidNotSendSpanId(Span)} for a helper that can be used to determine
      * if a span falls into this category.
      */
-    public static final String CHILD_OF_SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY =
-        "caller_did_not_send_span_id";
+    public static final String CHILD_OF_SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY = "caller_did_not_send_span_id";
 
     /**
      * Intentionally private to force all access through static methods.
@@ -105,35 +100,7 @@ public class HttpRequestTracingUtils {
      * or null if the request is null or doesn't contain the necessary headers.
      */
     public static Span fromRequestWithHeaders(RequestWithHeaders request, List<String> userIdHeaderKeys) {
-        if (request == null)
-            return null;
-
-        String traceId = getTraceId(request);
-        if (traceId == null)
-            return null;
-
-        String spanName = getHeaderWithAttributeAsBackup(request, TraceHeaders.SPAN_NAME);
-        if (spanName == null || spanName.length() == 0)
-            spanName = UNSPECIFIED_SPAN_NAME;
-
-        String spanIdFromRequest = getSpanId(request);
-
-        Span.Builder spanBuilder = Span.newBuilder(spanName, SpanPurpose.CLIENT)
-                   .withTraceId(traceId)
-                   .withParentSpanId(getParentSpanId(request))
-                   .withSpanId(spanIdFromRequest)
-                   .withSampleable(getSpanSampleableFlag(request))
-                   .withUserId(getUserIdFromRequestWithHeaders(request, userIdHeaderKeys));
-
-        // If the caller didn't send a span ID, then the builder will create a new one because spans aren't allowed to
-        //      have a null span ID. This can cause child spans created from this method's return value to have a
-        //      random parent ID that doesn't point to anything real. If this is the case then we'll add a tag
-        //      indicating that the span ID is invalid because the caller didn't send one.
-        if (spanIdFromRequest == null) {
-            spanBuilder.withTag(SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY, "true");
-        }
-
-        return spanBuilder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -154,7 +121,7 @@ public class HttpRequestTracingUtils {
      * false otherwise (when the span ID on the given span is correct).
      */
     public static boolean hasInvalidSpanIdBecauseCallerDidNotSendOne(Span span) {
-        return "true".equals(span.getTags().get(SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -170,7 +137,7 @@ public class HttpRequestTracingUtils {
      * ID on the given span is correct).
      */
     public static boolean hasInvalidParentIdBecauseCallerDidNotSendSpanId(Span span) {
-        return "true".equals(span.getTags().get(CHILD_OF_SPAN_FROM_HEADERS_WHERE_CALLER_DID_NOT_SEND_SPAN_ID_TAG_KEY));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -180,18 +147,7 @@ public class HttpRequestTracingUtils {
      *          in list order - the first one found that is not null/empty will be returned.
      */
     public static String getUserIdFromRequestWithHeaders(RequestWithHeaders request, List<String> userIdHeaderKeys) {
-        if (request == null || userIdHeaderKeys == null || userIdHeaderKeys.isEmpty()) {
-            return null;
-        }
-
-        for (String userIdHeaderKey : userIdHeaderKeys) {
-            String userId = getHeaderWithAttributeAsBackup(request, userIdHeaderKey);
-            if (userId != null && !userId.isEmpty()) {
-                return userId;
-            }
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -200,14 +156,7 @@ public class HttpRequestTracingUtils {
      * everything else will return true.
      */
     protected static boolean getSpanSampleableFlag(RequestWithHeaders request) {
-        String spanSampleableHeaderStr = getHeaderWithAttributeAsBackup(request, TraceHeaders.TRACE_SAMPLED);
-        // Default to true (enabling trace sampling for requests that don't explicitly exclude it)
-        boolean result = true;
-
-        if ("0".equals(spanSampleableHeaderStr) || "false".equalsIgnoreCase(spanSampleableHeaderStr))
-            result = false;
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -215,7 +164,7 @@ public class HttpRequestTracingUtils {
      * doesn't contain that header.
      */
     protected static String getSpanId(RequestWithHeaders request) {
-        return getHeaderWithAttributeAsBackup(request, TraceHeaders.SPAN_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,18 +172,14 @@ public class HttpRequestTracingUtils {
      * doesn't contain that header.
      */
     protected static String getParentSpanId(RequestWithHeaders request) {
-        return getHeaderWithAttributeAsBackup(request, TraceHeaders.PARENT_SPAN_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Extracts the {@link TraceHeaders#TRACE_ID} from the given request's headers, or returns null if the request doesn't contain that header.
      */
     protected static String getTraceId(RequestWithHeaders request) {
-        String requestTraceId = getHeaderWithAttributeAsBackup(request, TraceHeaders.TRACE_ID);
-
-        logger.debug("TraceId from client is TraceId={}", requestTraceId);
-
-        return requestTraceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -243,12 +188,7 @@ public class HttpRequestTracingUtils {
      * {@link String#trim()} before being returned if it is non-null.
      */
     protected static String getHeaderWithAttributeAsBackup(RequestWithHeaders request, String headerName) {
-        Object result = request.getHeader(headerName);
-
-        if (result == null || result.toString().trim().length() == 0)
-            result = request.getAttribute(headerName);
-
-        return (result == null) ? null : result.toString().trim();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -263,14 +203,7 @@ public class HttpRequestTracingUtils {
      * then this method will do nothing.
      */
     public static void propagateTracingHeaders(HttpObjectForPropagation httpObjectForPropagation, Span span) {
-        if (span == null || httpObjectForPropagation == null)
-            return;
-
-        httpObjectForPropagation.setHeader(TRACE_ID, span.getTraceId());
-        httpObjectForPropagation.setHeader(SPAN_ID, span.getSpanId());
-        httpObjectForPropagation.setHeader(TRACE_SAMPLED, (span.isSampleable()) ? "1" : "0");
-        if (span.getParentSpanId() != null)
-            httpObjectForPropagation.setHeader(PARENT_SPAN_ID, span.getParentSpanId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -281,7 +214,7 @@ public class HttpRequestTracingUtils {
      * @return "1" if passed true, "0" if passed false.
      */
     public static String convertSampleableBooleanToExpectedB3Value(boolean sampleable) {
-        return (sampleable) ? "1" : "0";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -342,16 +275,9 @@ public class HttpRequestTracingUtils {
      * response objects.
      */
     @SuppressWarnings("ConstantConditions")
-    public static @NotNull <REQ, RES> String generateSafeSpanName(
-        @Nullable REQ request,
-        @Nullable RES response,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        String httpMethod = (adapter == null) ? null : adapter.getRequestHttpMethod(request);
-        String pathTemplate = (adapter == null) ? null : adapter.getRequestUriPathTemplate(request, response);
-        Integer responseStatusCode = (adapter == null) ? null : adapter.getResponseHttpStatus(response);
-
-        return generateSafeSpanName(httpMethod, pathTemplate, responseStatusCode);
+    @NotNull
+    public static <REQ, RES> String generateSafeSpanName(@Nullable REQ request, @Nullable RES response, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -410,27 +336,9 @@ public class HttpRequestTracingUtils {
      * this method's javadocs for details on how null arguments and/or the HTTP response status code can adjust the
      * returned value.
      */
-    public static @NotNull String generateSafeSpanName(
-        @Nullable String requestHttpMethod,
-        @Nullable String pathTemplate,
-        @Nullable Integer responseStatusCode
-    ) {
-        if (StringUtils.isBlank(requestHttpMethod)) {
-            requestHttpMethod = "UNKNOWN_HTTP_METHOD";
-        }
-
-        if (responseStatusCode != null) {
-            if (responseStatusCode / 100 == 3) {
-                return requestHttpMethod + " redirected";
-            }
-            else if (responseStatusCode == 404) {
-                return requestHttpMethod + " not_found";
-            }
-        }
-
-        return (StringUtils.isBlank(pathTemplate))
-               ? requestHttpMethod
-               : requestHttpMethod + " " + pathTemplate;
+    @NotNull
+    public static String generateSafeSpanName(@Nullable String requestHttpMethod, @Nullable String pathTemplate, @Nullable Integer responseStatusCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -467,20 +375,8 @@ public class HttpRequestTracingUtils {
      * if this is null or blank then "UNKNOWN_HTTP_METHOD" will be used instead.
      * @return The fallback span name for the given prefix and HTTP method - never returns null.
      */
-    public static @NotNull String getFallbackSpanNameForHttpRequest(
-        @Nullable String prefix,
-        @Nullable String httpMethod
-    ) {
-        if (StringUtils.isBlank(prefix)) {
-            prefix = null;
-        }
-
-        if (StringUtils.isBlank(httpMethod)) {
-            httpMethod = "UNKNOWN_HTTP_METHOD";
-        }
-
-        return (prefix == null)
-               ? httpMethod
-               : prefix + "-" + httpMethod;
+    @NotNull
+    public static String getFallbackSpanNameForHttpRequest(@Nullable String prefix, @Nullable String httpMethod) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

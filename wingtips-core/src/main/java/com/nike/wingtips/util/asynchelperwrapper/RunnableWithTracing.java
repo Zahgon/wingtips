@@ -4,12 +4,9 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromCurrentThread;
 
@@ -21,7 +18,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperJava7.unlinkTracingFromC
 public class RunnableWithTracing implements Runnable {
 
     protected final Runnable origRunnable;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -30,7 +29,7 @@ public class RunnableWithTracing implements Runnable {
      * the {@link RunnableWithTracing#RunnableWithTracing(Runnable, Deque, Map)}
      * constructor. That tracing and MDC information will be associated with the thread when the given operation is
      * executed.
-     * 
+     *
      * <p>The operation you pass in cannot be null (an {@link IllegalArgumentException} will be thrown if you pass in
      * null for the operation).
      */
@@ -52,13 +51,8 @@ public class RunnableWithTracing implements Runnable {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public RunnableWithTracing(Runnable origRunnable,
-                               Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origRunnable,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public RunnableWithTracing(Runnable origRunnable, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origRunnable, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -71,12 +65,9 @@ public class RunnableWithTracing implements Runnable {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public RunnableWithTracing(Runnable origRunnable,
-                               Deque<Span> spanStackForExecution,
-                               Map<String, String> mdcContextMapForExecution) {
+    public RunnableWithTracing(Runnable origRunnable, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origRunnable == null)
             throw new IllegalArgumentException("origRunnable cannot be null");
-
         this.origRunnable = origRunnable;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -96,8 +87,8 @@ public class RunnableWithTracing implements Runnable {
      * @see RunnableWithTracing#RunnableWithTracing(Runnable)
      * @see RunnableWithTracing
      */
-    public static  RunnableWithTracing withTracing(Runnable origRunnable) {
-        return new RunnableWithTracing(origRunnable);
+    public static RunnableWithTracing withTracing(Runnable origRunnable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -119,9 +110,8 @@ public class RunnableWithTracing implements Runnable {
      * @see RunnableWithTracing#RunnableWithTracing(Runnable, Pair)
      * @see RunnableWithTracing
      */
-    public static  RunnableWithTracing withTracing(Runnable origRunnable,
-                                                   Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new RunnableWithTracing(origRunnable, originalThreadInfo);
+    public static RunnableWithTracing withTracing(Runnable origRunnable, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,24 +130,13 @@ public class RunnableWithTracing implements Runnable {
      * @see RunnableWithTracing#RunnableWithTracing(Runnable, Deque, Map)
      * @see RunnableWithTracing
      */
-    public static  RunnableWithTracing withTracing(Runnable origRunnable,
-                                                   Deque<Span> spanStackForExecution,
-                                                   Map<String, String> mdcContextMapForExecution) {
-        return new RunnableWithTracing(origRunnable, spanStackForExecution, mdcContextMapForExecution);
+    public static RunnableWithTracing withTracing(Runnable origRunnable, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void run() {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            origRunnable.run();
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

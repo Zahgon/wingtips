@@ -4,10 +4,8 @@ import com.nike.wingtips.Span;
 import com.nike.wingtips.util.AsyncWingtipsHelper;
 import com.nike.wingtips.util.AsyncWingtipsHelperStatic;
 import com.nike.wingtips.util.operationwrapper.OperationWrapperOptions;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.function.BiConsumer;
 
 /**
@@ -26,7 +24,7 @@ public interface SpanTagger<T> extends BiConsumer<@NotNull Span, @Nullable T> {
      */
     @Override
     default void accept(@NotNull Span span, @Nullable T t) {
-        tagSpan(span, t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

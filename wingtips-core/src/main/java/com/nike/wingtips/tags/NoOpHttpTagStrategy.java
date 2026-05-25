@@ -1,7 +1,6 @@
 package com.nike.wingtips.tags;
 
 import com.nike.wingtips.Span;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,56 +18,32 @@ public class NoOpHttpTagStrategy<REQ, RES> extends HttpTagAndSpanNamingStrategy<
      */
     @SuppressWarnings("unchecked")
     public static <REQ, RES> NoOpHttpTagStrategy<REQ, RES> getDefaultInstance() {
-        return (NoOpHttpTagStrategy<REQ, RES>) DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @Nullable String doGetInitialSpanName(
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        return null;
+    @Nullable
+    protected String doGetInitialSpanName(@NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doDetermineAndSetFinalSpanName(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        // Intentionally do nothing.
+    protected void doDetermineAndSetFinalSpanName(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleRequestTagging(
-        @NotNull Span span,
-        @NotNull REQ request,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter
-    ) {
-        // Intentionally do nothing.
+    protected void doHandleRequestTagging(@NotNull Span span, @NotNull REQ request, @NotNull HttpTagAndSpanNamingAdapter<REQ, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doHandleResponseAndErrorTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        // Intentionally do nothing.
+    protected void doHandleResponseAndErrorTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void doExtraWingtipsTagging(
-        @NotNull Span span,
-        @Nullable REQ request,
-        @Nullable RES response,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter
-    ) {
-        // Intentionally do nothing.
+    protected void doExtraWingtipsTagging(@NotNull Span span, @Nullable REQ request, @Nullable RES response, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingAdapter<REQ, RES> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

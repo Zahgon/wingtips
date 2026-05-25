@@ -4,7 +4,6 @@ import com.nike.wingtips.Span;
 import com.nike.wingtips.apache.httpclient.WingtipsApacheHttpClientInterceptor;
 import com.nike.wingtips.apache.httpclient.WingtipsHttpClientBuilder;
 import com.nike.wingtips.http.HttpObjectForPropagation;
-
 import org.apache.http.HttpRequest;
 import org.apache.http.impl.client.HttpClientBuilder;
 
@@ -35,6 +34,6 @@ public class HttpRequestForPropagation implements HttpObjectForPropagation {
 
     @Override
     public void setHeader(String headerKey, String headerValue) {
-        httpRequest.setHeader(headerKey, headerValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

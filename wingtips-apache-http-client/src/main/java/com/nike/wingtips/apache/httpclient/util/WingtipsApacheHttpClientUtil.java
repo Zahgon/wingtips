@@ -5,7 +5,6 @@ import com.nike.wingtips.apache.httpclient.WingtipsApacheHttpClientInterceptor;
 import com.nike.wingtips.apache.httpclient.WingtipsHttpClientBuilder;
 import com.nike.wingtips.http.HttpRequestTracingUtils;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
-
 import org.apache.http.HttpRequest;
 import org.apache.http.RequestLine;
 import org.apache.http.impl.client.HttpClientBuilder;
@@ -44,10 +43,7 @@ public class WingtipsApacheHttpClientUtil {
      * then this method will do nothing.
      */
     public static void propagateTracingHeaders(HttpRequest request, Span span) {
-        HttpRequestForPropagation requestForPropagation = (request == null)
-                                                          ? null
-                                                          : new HttpRequestForPropagation(request);
-        HttpRequestTracingUtils.propagateTracingHeaders(requestForPropagation, span);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,11 +58,6 @@ public class WingtipsApacheHttpClientUtil {
      * @return The fallback span name that should be used for the subspan surrounding the request.
      */
     public static String getFallbackSubspanSpanName(HttpRequest request) {
-        RequestLine requestLine = request.getRequestLine();
-
-        return HttpRequestTracingUtils.getFallbackSpanNameForHttpRequest(
-            "apachehttpclient_downstream_call", requestLine.getMethod()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

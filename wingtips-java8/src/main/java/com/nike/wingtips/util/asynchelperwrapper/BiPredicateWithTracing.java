@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.BiPredicate;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
 
     protected final BiPredicate<T, U> origBiPredicate;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public BiPredicateWithTracing(BiPredicate<T, U> origBiPredicate,
-                                  Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origBiPredicate,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public BiPredicateWithTracing(BiPredicate<T, U> origBiPredicate, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origBiPredicate, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public BiPredicateWithTracing(BiPredicate<T, U> origBiPredicate,
-                                  Deque<Span> spanStackForExecution,
-                                  Map<String, String> mdcContextMapForExecution) {
+    public BiPredicateWithTracing(BiPredicate<T, U> origBiPredicate, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origBiPredicate == null)
             throw new IllegalArgumentException("origBiPredicate cannot be null");
-
         this.origBiPredicate = origBiPredicate;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
      * @see BiPredicateWithTracing
      */
     public static <T, U> BiPredicateWithTracing<T, U> withTracing(BiPredicate<T, U> origBiPredicate) {
-        return new BiPredicateWithTracing<>(origBiPredicate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,11 +111,8 @@ public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
      * @see BiPredicateWithTracing#BiPredicateWithTracing(BiPredicate, Pair)
      * @see BiPredicateWithTracing
      */
-    public static <T, U> BiPredicateWithTracing<T, U> withTracing(
-        BiPredicate<T, U> origBiPredicate,
-        Pair<Deque<Span>, Map<String, String>> originalThreadInfo
-    ) {
-        return new BiPredicateWithTracing<>(origBiPredicate, originalThreadInfo);
+    public static <T, U> BiPredicateWithTracing<T, U> withTracing(BiPredicate<T, U> origBiPredicate, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,23 +131,12 @@ public class BiPredicateWithTracing<T, U> implements BiPredicate<T, U> {
      * @see BiPredicateWithTracing#BiPredicateWithTracing(BiPredicate, Deque, Map)
      * @see BiPredicateWithTracing
      */
-    public static <T, U> BiPredicateWithTracing<T, U> withTracing(BiPredicate<T, U> origBiPredicate,
-                                                                  Deque<Span> spanStackForExecution,
-                                                                  Map<String, String> mdcContextMapForExecution) {
-        return new BiPredicateWithTracing<>(origBiPredicate, spanStackForExecution, mdcContextMapForExecution);
+    public static <T, U> BiPredicateWithTracing<T, U> withTracing(BiPredicate<T, U> origBiPredicate, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean test(T t, U u) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origBiPredicate.test(t, u);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

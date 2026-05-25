@@ -3,14 +3,11 @@ package com.nike.wingtips.servlet.tag;
 import com.nike.internal.util.StringUtils;
 import com.nike.wingtips.servlet.HttpSpanFactory;
 import com.nike.wingtips.tags.HttpTagAndSpanNamingAdapter;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
-
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -29,7 +26,7 @@ public class ServletRequestTagAdapter extends HttpTagAndSpanNamingAdapter<HttpSe
      */
     @SuppressWarnings("unchecked")
     public static ServletRequestTagAdapter getDefaultInstance() {
-        return DEFAULT_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -43,99 +40,56 @@ public class ServletRequestTagAdapter extends HttpTagAndSpanNamingAdapter<HttpSe
      * or null otherwise.
      */
     @Override
-    public @Nullable String getErrorResponseTagValue(@Nullable HttpServletResponse response) {
-        Integer statusCode = getResponseHttpStatus(response);
-        if (statusCode != null && statusCode >= 500) {
-            return statusCode.toString();
-        }
-
-        // Status code does not indicate an error, so return null.
-        return null;
+    @Nullable
+    public String getErrorResponseTagValue(@Nullable HttpServletResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUrl(@Nullable HttpServletRequest request) {
-        if (request == null) {
-            return null;
-        }
-
-        // request.getRequestURL() won't have a query string, so we need to separately look for it and add it
-        //      if necessary.
-        StringBuffer requestUrl = request.getRequestURL();
-        String queryString = request.getQueryString();
-        if (StringUtils.isNotBlank(queryString)) {
-            requestUrl.append('?').append(queryString);
-        }
-
-        return requestUrl.toString();
+    @Nullable
+    public String getRequestUrl(@Nullable HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Integer getResponseHttpStatus(@Nullable HttpServletResponse response) {
-        if (response == null) {
-            return null;
-        }
-
-        return response.getStatus();
+    @Nullable
+    public Integer getResponseHttpStatus(@Nullable HttpServletResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestHttpMethod(@Nullable HttpServletRequest request) {
-        if (request == null) {
-            return null;
-        }
-
-        return request.getMethod();
-    }
-
-
-    @Override
-    public @Nullable String getRequestPath(@Nullable HttpServletRequest request) {
-        if (request == null) {
-            return null;
-        }
-
-        return request.getRequestURI();
+    @Nullable
+    public String getRequestHttpMethod(@Nullable HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getRequestUriPathTemplate(
-        @Nullable HttpServletRequest request,
-        @Nullable HttpServletResponse response
-    ) {
-        return HttpSpanFactory.determineUriPathTemplate(request);
+    @Nullable
+    public String getRequestPath(@Nullable HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getHeaderSingleValue(@Nullable HttpServletRequest request, @NotNull String headerKey) {
-        if (request == null) {
-            return null;
-        }
-
-        return request.getHeader(headerKey);
+    @Nullable
+    public String getRequestUriPathTemplate(@Nullable HttpServletRequest request, @Nullable HttpServletResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable List<String> getHeaderMultipleValue(
-        @Nullable HttpServletRequest request, @NotNull String headerKey
-    ) {
-        if (request == null) {
-            return null;
-        }
-
-        Enumeration<String> matchingHeadersEnum = request.getHeaders(headerKey);
-
-        if (matchingHeadersEnum == null) {
-            return null;
-        }
-
-        return Collections.list(matchingHeadersEnum);
+    @Nullable
+    public String getHeaderSingleValue(@Nullable HttpServletRequest request, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable String getSpanHandlerTagValue(
-        @Nullable HttpServletRequest request, @Nullable HttpServletResponse response
-    ) {
-        return "servlet";
+    @Nullable
+    public List<String> getHeaderMultipleValue(@Nullable HttpServletRequest request, @NotNull String headerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nullable
+    public String getSpanHandlerTagValue(@Nullable HttpServletRequest request, @Nullable HttpServletResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

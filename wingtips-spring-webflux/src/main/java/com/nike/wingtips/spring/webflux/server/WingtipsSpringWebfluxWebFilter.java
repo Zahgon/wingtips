@@ -13,7 +13,6 @@ import com.nike.wingtips.tags.HttpTagAndSpanNamingStrategy;
 import com.nike.wingtips.tags.KnownZipkinTags;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
 import com.nike.wingtips.util.TracingState;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.reactivestreams.Subscription;
@@ -25,23 +24,20 @@ import org.springframework.web.reactive.HandlerMapping;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import reactor.core.CoreSubscriber;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.MonoOperator;
 import reactor.util.context.Context;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.runnableWithTracing;
 
 /**
  * A Spring WebFlux {@link WebFilter} that makes sure distributed tracing is handled for each request. Sets up the
  * span for incoming requests (either an entirely new root span or one with a parent, depending on what is in the
- * incoming request's headers), and also sets the {@link TraceHeaders#TRACE_ID} on the response. 
+ * incoming request's headers), and also sets the {@link TraceHeaders#TRACE_ID} on the response.
  *
  * <p>Span naming and automatic tagging is controlled via the {@link HttpTagAndSpanNamingStrategy} and
  * {@link HttpTagAndSpanNamingAdapter} that this class is initialized with. All config options, including the tag
@@ -64,18 +60,21 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * This {@link HttpTagAndSpanNamingStrategy} is responsible for naming spans and tagging them with metadata from
      * the request and responses handled by this Servlet filter.
      */
-    protected final @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
+    @NotNull
+    protected final HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
 
     /**
      * This {@link HttpTagAndSpanNamingAdapter} is used by {@link #tagAndNamingStrategy}, for the purpose of naming
      * spans and tagging them with request/response metadata.
      */
-    protected final @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
+    @NotNull
+    protected final HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
 
     /**
      * The list of user ID header keys to use when inspecting incoming request headers for tracing info.
      */
-    protected final @NotNull List<String> userIdHeaderKeys;
+    @NotNull
+    protected final List<String> userIdHeaderKeys;
 
     /**
      * There should only ever be one {@link WingtipsSpringWebfluxWebFilter} registered for an application, so if
@@ -104,95 +103,22 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
         if (builder.order != null) {
             this.order = builder.order;
         }
-
-        this.tagAndNamingStrategy =
-            (builder.tagAndNamingStrategy == null)
-            ? ZipkinHttpTagStrategy.getDefaultInstance()
-            : builder.tagAndNamingStrategy;
-
-        this.tagAndNamingAdapter =
-            (builder.tagAndNamingAdapter == null)
-            ? SpringWebfluxServerRequestTagAdapter.getDefaultInstance()
-            : builder.tagAndNamingAdapter;
-
-        this.userIdHeaderKeys =
-            (builder.userIdHeaderKeys == null)
-            ? Collections.emptyList()
-            : Collections.unmodifiableList(new ArrayList<>(builder.userIdHeaderKeys));
+        this.tagAndNamingStrategy = (builder.tagAndNamingStrategy == null) ? ZipkinHttpTagStrategy.getDefaultInstance() : builder.tagAndNamingStrategy;
+        this.tagAndNamingAdapter = (builder.tagAndNamingAdapter == null) ? SpringWebfluxServerRequestTagAdapter.getDefaultInstance() : builder.tagAndNamingAdapter;
+        this.userIdHeaderKeys = (builder.userIdHeaderKeys == null) ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(builder.userIdHeaderKeys));
     }
 
     /**
      * @return A new {@link Builder} to create a {@link WingtipsSpringWebfluxWebFilter} with custom config options.
      */
     public static Builder newBuilder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NotNull Mono<Void> filter(@NotNull ServerWebExchange exchange, @NotNull WebFilterChain chain) {
-        try {
-            TracingState overallRequestTracingState;
-
-            TracingState existingTracingStateFromExchangeAttrs =
-                WingtipsSpringWebfluxUtils.tracingStateFromExchange(exchange);
-
-            if (existingTracingStateFromExchangeAttrs == null) {
-                // Start the span for the overall request.
-                Span overallRequestSpan = createNewSpanForRequest(exchange);
-
-                // Capture the current tracing state - this is the tracing state for the overall request.
-                overallRequestTracingState = TracingState.getCurrentThreadTracingState();
-
-                // Set the trace ID header on the response.
-                exchange.getResponse().getHeaders().set(TraceHeaders.TRACE_ID, overallRequestSpan.getTraceId());
-
-                // Add the overall request tracing info to the request attributes.
-                addTracingInfoToRequestAttributes(overallRequestTracingState, overallRequestSpan, exchange);
-
-                // The handleRequestTagging(...) method is final and wrapped in a try/catch,
-                //      so it will never throw an exception.
-                tagAndNamingStrategy.handleRequestTagging(overallRequestSpan, exchange, tagAndNamingAdapter);
-            }
-            else {
-                // This filter is somehow being executed multiple times for a single request (maybe two of these
-                //      filters have been registered on accident?). Use the tracing state already attached to the
-                //      exchange, and don't do any of the tag strategy stuff since it has already been done.
-                overallRequestTracingState = existingTracingStateFromExchangeAttrs;
-
-                // Only warn about this situation once.
-                if (warnedAboutMultipleFilters.compareAndSet(false, true)) {
-                    logger.error(
-                        "WingtipsSpringWebfluxWebFilter executed multiple times for a single request! "
-                        + "Is WingtipsSpringWebfluxWebFilter registered twice? This error message will not appear "
-                        + "again, however it's likely that this double-filtering will occur on every request."
-                    );
-                }
-            }
-
-            // Execute the filter chain, wrapped in a WingtipsWebFilterTracingMonoWrapper to finish the overall
-            //      request span when the server request is done. Also add the tracing state to the Mono Context.
-            return new WingtipsWebFilterTracingMonoWrapper(
-                chain.filter(exchange),
-                exchange,
-                overallRequestTracingState,
-                tagAndNamingStrategy,
-                tagAndNamingAdapter
-            ).subscriberContext(c -> subscriberContextWithTracingInfo(c, overallRequestTracingState));
-        }
-        catch(Throwable t) {
-            // Something went wrong, probably in the chain.filter(...) chain. Complete the overall request span now.
-            //      It's unlikely this can ever be triggered, but if it is then we can still do the right thing.
-            finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(
-                exchange, t, tagAndNamingStrategy, tagAndNamingAdapter
-            );
-
-            throw t;
-        }
-        finally {
-            // Remove tracing info from this thread, as we're in a reactive situation and this thread will be used
-            //      to handle other concurrent requests.
-            Tracer.getInstance().unregisterFromThread();
-        }
+    @NotNull
+    public Mono<Void> filter(@NotNull ServerWebExchange exchange, @NotNull WebFilterChain chain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,34 +130,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @param exchange The incoming request.
      * @return A new {@link Span} for the overall request.
      */
-    protected @NotNull Span createNewSpanForRequest(@NotNull ServerWebExchange exchange) {
-        // See if there's trace info in the incoming request's headers. If so it becomes the parent trace.
-        Tracer tracer = Tracer.getInstance();
-        RequestWithHeadersServerWebExchangeAdapter requestWithHeadersAdapter =
-            new RequestWithHeadersServerWebExchangeAdapter(exchange);
-
-        final Span parentSpan = HttpRequestTracingUtils.fromRequestWithHeaders(
-            requestWithHeadersAdapter, userIdHeaderKeys
-        );
-
-        Span newSpan;
-
-        if (parentSpan == null) {
-            newSpan = tracer.startRequestWithRootSpan(
-                getInitialSpanName(exchange, tagAndNamingStrategy, tagAndNamingAdapter),
-                HttpRequestTracingUtils.getUserIdFromRequestWithHeaders(requestWithHeadersAdapter, userIdHeaderKeys)
-            );
-            logger.debug("Parent span not found, starting a new span {}", newSpan);
-        }
-        else {
-            logger.debug("Found parent Span {}", parentSpan);
-            newSpan = tracer.startRequestWithChildSpan(
-                parentSpan,
-                getInitialSpanName(exchange, tagAndNamingStrategy, tagAndNamingAdapter)
-            );
-        }
-        
-        return newSpan;
+    @NotNull
+    protected Span createNewSpanForRequest(@NotNull ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -246,25 +147,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * {@link HttpRequestTracingUtils#generateSafeSpanName(String, String, Integer)} if the
      * {@link HttpTagAndSpanNamingStrategy} returns null or blank.
      */
-    protected @NotNull String getInitialSpanName(
-        @NotNull ServerWebExchange exchange,
-        @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ?> namingStrategy,
-        @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ?> adapter
-    ) {
-        // Try the naming strategy first.
-        String spanNameFromStrategy = namingStrategy.getInitialSpanName(exchange, adapter);
-
-        if (StringUtils.isNotBlank(spanNameFromStrategy)) {
-            return spanNameFromStrategy;
-        }
-
-        // The naming strategy didn't have anything for us. Fall back to something reasonable.
-        String pathTemplate = determineUriPathTemplate(exchange);
-        String method = exchange.getRequest().getMethodValue();
-
-        // HttpRequestTracingUtils.generateSafeSpanName() gives us what we want for a fallback, and properly handles
-        //      the case where everything passed into it is null.
-        return HttpRequestTracingUtils.generateSafeSpanName(method, pathTemplate, (Integer)null);
+    @NotNull
+    protected String getInitialSpanName(@NotNull ServerWebExchange exchange, @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ?> namingStrategy, @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ?> adapter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -278,25 +163,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @return The low-cardinality path template for the given request, or null if no such path template could be
      * found.
      */
-    protected static @Nullable String determineUriPathTemplate(@NotNull ServerWebExchange exchange) {
-        // Try the Zipkin http.route attribute first. If this exists, then it is definitively what we want.
-        String path = getRequestAttributeAsString(exchange, KnownZipkinTags.HTTP_ROUTE);
-
-        if (StringUtils.isNotBlank(path)) {
-            // Found http.route. Use it.
-            return path;
-        }
-
-        // The Zipkin http.route attribute was null or blank, so try the Spring "best matching pattern" attribute.
-        path = getRequestAttributeAsString(exchange, HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-
-        if (StringUtils.isNotBlank(path)) {
-            // Found Spring best matching pattern. Use it.
-            return path;
-        }
-
-        // At this point we've struck out on finding a path template.
-        return null;
+    @Nullable
+    protected static String determineUriPathTemplate(@NotNull ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -306,12 +175,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @param attrName The desired request attribute name.
      * @return The desired request attribute value as a string, or null if no such request attribute could be found.
      */
-    protected static @Nullable String getRequestAttributeAsString(
-        @NotNull ServerWebExchange exchange,
-        @NotNull String attrName
-    ) {
-        Object attrValue = exchange.getAttribute(attrName);
-        return (attrValue == null) ? null : attrValue.toString();
+    @Nullable
+    protected static String getRequestAttributeAsString(@NotNull ServerWebExchange exchange, @NotNull String attrName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -324,12 +190,8 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @param overallRequestSpan The span for the overall request.
      * @param exchange The {@link ServerWebExchange} object to add tracing-related request attributes to.
      */
-    protected void addTracingInfoToRequestAttributes(
-        @NotNull TracingState tracingState,
-        @NotNull Span overallRequestSpan,
-        @NotNull ServerWebExchange exchange
-    ) {
-        WingtipsSpringWebfluxUtils.addTracingInfoToRequestAttributes(tracingState, overallRequestSpan, exchange);
+    protected void addTracingInfoToRequestAttributes(@NotNull TracingState tracingState, @NotNull Span overallRequestSpan, @NotNull ServerWebExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -343,11 +205,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @return A new {@link Context} that matches the original, but also contains a new key/value pair of
      * {@code TracingState.class} -> {@link TracingState}.
      */
-    protected @NotNull Context subscriberContextWithTracingInfo(
-        @NotNull Context origContext,
-        @NotNull TracingState tracingState
-    ) {
-        return WingtipsSpringWebfluxUtils.subscriberContextWithTracingInfo(origContext, tracingState);
+    @NotNull
+    protected Context subscriberContextWithTracingInfo(@NotNull Context origContext, @NotNull TracingState tracingState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -368,44 +228,8 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * strategy will do - may be null or empty.
      */
     @SafeVarargs
-    protected static void finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(
-        @NotNull ServerWebExchange exchange,
-        @Nullable Throwable error,
-        @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy,
-        @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter,
-        Pair<String, String>... extraCustomTags
-    ) {
-        Span span = Tracer.getInstance().getCurrentSpan();
-
-        // This method should never be called with a null current span, but if it does happen then there's nothing
-        //      for us to do.
-        if (span == null) {
-            return;
-        }
-
-        // Do nothing if the span is already completed - should never happen in reality, but if it does we'll avoid
-        //      headaches by short circuiting.
-        if (span.isCompleted()) {
-            return;
-        }
-
-        try {
-            // Add any extra custom tags.
-            if (extraCustomTags != null) {
-                for (Pair<String, String> tag : extraCustomTags) {
-                    span.putTag(tag.getKey(), tag.getValue());
-                }
-            }
-
-            // Handle response/error tagging and final span name.
-            tagAndNamingStrategy.handleResponseTaggingAndFinalSpanName(
-                span, exchange, exchange.getResponse(), error, tagAndNamingAdapter
-            );
-        }
-        finally {
-            // Complete the overall request span.
-            Tracer.getInstance().completeRequestSpan();
-        }
+    protected static void finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(@NotNull ServerWebExchange exchange, @Nullable Throwable error, @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy, @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter, Pair<String, String>... extraCustomTags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -415,7 +239,7 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      */
     @Override
     public int getOrder() {
-        return order;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -426,7 +250,7 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * @param order The desired order for this {@link WebFilter}.
      */
     public void setOrder(int order) {
-        this.order = order;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -434,10 +258,18 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      * options, then {@link #build()} to generate the {@link WingtipsSpringWebfluxWebFilter}.
      */
     public static class Builder {
-        protected @Nullable Integer order = null;
-        protected @Nullable HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy = null;
-        protected @Nullable HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter = null;
-        protected @Nullable List<String> userIdHeaderKeys = null;
+
+        @Nullable
+        protected Integer order = null;
+
+        @Nullable
+        protected HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy = null;
+
+        @Nullable
+        protected HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter = null;
+
+        @Nullable
+        protected List<String> userIdHeaderKeys = null;
 
         /**
          * Specifies the {@link #getOrder()} for the {@link WingtipsSpringWebfluxWebFilter} - see that method for
@@ -446,9 +278,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
          * @param order The desired order - may be null if you want to use the default.
          * @return This builder for fluent chaining.
          */
-        public @NotNull Builder withOrder(@Nullable Integer order) {
-            this.order = order;
-            return this;
+        @NotNull
+        public Builder withOrder(@Nullable Integer order) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -460,11 +292,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
          * to use the default.
          * @return This builder for fluent chaining.
          */
-        public @NotNull Builder withTagAndNamingStrategy(
-            @Nullable HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy
-        ) {
-            this.tagAndNamingStrategy = tagAndNamingStrategy;
-            return this;
+        @NotNull
+        public Builder withTagAndNamingStrategy(@Nullable HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -476,11 +306,9 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
          * to use the default.
          * @return This builder for fluent chaining.
          */
-        public @NotNull Builder withTagAndNamingAdapter(
-            @Nullable HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter
-        ) {
-            this.tagAndNamingAdapter = tagAndNamingAdapter;
-            return this;
+        @NotNull
+        public Builder withTagAndNamingAdapter(@Nullable HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -493,16 +321,16 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
          * @param userIdHeaderKeys The desired list of user ID headers - may be null.
          * @return This builder for fluent chaining.
          */
-        public @NotNull Builder withUserIdHeaderKeys(@Nullable List<String> userIdHeaderKeys) {
-            this.userIdHeaderKeys = userIdHeaderKeys;
-            return this;
+        @NotNull
+        public Builder withUserIdHeaderKeys(@Nullable List<String> userIdHeaderKeys) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
          * @return The {@link WingtipsSpringWebfluxWebFilter} generated with the config options from this builder.
          */
         public WingtipsSpringWebfluxWebFilter build() {
-            return new WingtipsSpringWebfluxWebFilter(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -512,18 +340,19 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      */
     protected static class WingtipsWebFilterTracingMonoWrapper extends MonoOperator<Void, Void> {
 
-        protected final @NotNull ServerWebExchange exchange;
-        protected final @NotNull TracingState overallRequestTracingState;
-        protected final @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
-        protected final @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
+        @NotNull
+        protected final ServerWebExchange exchange;
 
-        public WingtipsWebFilterTracingMonoWrapper(
-            @NotNull Mono<Void> source,
-            @NotNull ServerWebExchange exchange,
-            @NotNull TracingState overallRequestTracingState,
-            @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy,
-            @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter
-        ) {
+        @NotNull
+        protected final TracingState overallRequestTracingState;
+
+        @NotNull
+        protected final HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
+
+        @NotNull
+        protected final HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
+
+        public WingtipsWebFilterTracingMonoWrapper(@NotNull Mono<Void> source, @NotNull ServerWebExchange exchange, @NotNull TracingState overallRequestTracingState, @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy, @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter) {
             super(source);
             this.exchange = exchange;
             this.overallRequestTracingState = overallRequestTracingState;
@@ -532,25 +361,8 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
         }
 
         @Override
-        public void subscribe(
-            @NotNull CoreSubscriber<? super Void> actual
-        ) {
-            // The endpoint will be executed as part of the source.subscribe(...) call, so wrap it in
-            //      a runnableWithTracing(...) so the endpoint has the correct tracing state attached to the
-            //      thread when it executes.
-            runnableWithTracing(
-                () -> source.subscribe(
-                    new WingtipsWebFilterTracingSubscriber(
-                        actual,
-                        exchange,
-                        actual.currentContext(),
-                        overallRequestTracingState,
-                        tagAndNamingStrategy,
-                        tagAndNamingAdapter
-                    )
-                ),
-                overallRequestTracingState
-            ).run();
+        public void subscribe(@NotNull CoreSubscriber<? super Void> actual) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -561,21 +373,25 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
      */
     protected static final class WingtipsWebFilterTracingSubscriber implements CoreSubscriber<Void> {
 
-        protected final @NotNull CoreSubscriber<? super Void> actual;
-        protected final @NotNull ServerWebExchange exchange;
-        protected final @NotNull Context subscriberContext;
-        protected final @NotNull TracingState overallRequestTracingState;
-        protected final @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
-        protected final @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
+        @NotNull
+        protected final CoreSubscriber<? super Void> actual;
 
-        WingtipsWebFilterTracingSubscriber(
-            @NotNull CoreSubscriber<? super Void> actual,
-            @NotNull ServerWebExchange exchange,
-            @NotNull Context subscriberContext,
-            @NotNull TracingState overallRequestTracingState,
-            @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy,
-            @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter
-        ) {
+        @NotNull
+        protected final ServerWebExchange exchange;
+
+        @NotNull
+        protected final Context subscriberContext;
+
+        @NotNull
+        protected final TracingState overallRequestTracingState;
+
+        @NotNull
+        protected final HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy;
+
+        @NotNull
+        protected final HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter;
+
+        WingtipsWebFilterTracingSubscriber(@NotNull CoreSubscriber<? super Void> actual, @NotNull ServerWebExchange exchange, @NotNull Context subscriberContext, @NotNull TracingState overallRequestTracingState, @NotNull HttpTagAndSpanNamingStrategy<ServerWebExchange, ServerHttpResponse> tagAndNamingStrategy, @NotNull HttpTagAndSpanNamingAdapter<ServerWebExchange, ServerHttpResponse> tagAndNamingAdapter) {
             this.actual = actual;
             this.exchange = exchange;
             this.subscriberContext = subscriberContext;
@@ -586,80 +402,27 @@ public class WingtipsSpringWebfluxWebFilter implements WebFilter, Ordered {
 
         @Override
         public Context currentContext() {
-            return subscriberContext;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription subscription) {
-            // Wrap the subscription so that we can complete the overall request span if the subscription is cancelled.
-            Subscription subscriptionWrapper = new Subscription() {
-                @Override
-                public void request(long n) {
-                    subscription.request(n);
-                }
-
-                @Override
-                public void cancel() {
-                    // Webflux server calls can be cancelled under normal circumstances on some platforms in some cases.
-                    //      e.g. on linux (epoll), due to `reactor.netty.channel.ChannelOperations.terminate(...)`
-                    //      triggering `reactor.core.publisher.Operators.terminate(...)` which eventually bubbles up
-                    //      to cancel this *before* onError(...) or onComplete(...) are called, and preventing
-                    //      onError(...) or onComplete(...) from being called at all. So on some platforms in some
-                    //      scenarios, this cancel() call is the only way for us to hook into request completion.
-                    //      Therefore we need to finish the span like any other terminal event.
-                    //  TODO: This seems really ... odd. Shouldn't onError(...) or onComplete(...) be called anyway?
-                    //      Maybe this is a Project Reactor or Reactor Netty bug that will be fixed someday. But for
-                    //      now it empirically happens, so we don't really have a choice.
-                    runnableWithTracing(
-                        () -> {
-                            subscription.cancel();
-                            finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(
-                                exchange, null, tagAndNamingStrategy, tagAndNamingAdapter,
-                                // We'll put a tag on here to show that completion came through the cancellation flow,
-                                //      but this should not be considered an error since it happens under non-error
-                                //      conditions (whether it should or not doesn't matter - it provably does - at
-                                //      least on the version of Reactor Netty we're testing against).
-                                Pair.of("cancelled", "true")
-                            );
-                        },
-                        overallRequestTracingState
-                    ).run();
-                }
-            };
-            this.actual.onSubscribe(subscriptionWrapper);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Void aVoid) {
-            // This should never be called in reality, but if it is then pass the call through to the actual subscriber.
-            actual.onNext(aVoid);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            runnableWithTracing(
-                () -> {
-                    this.actual.onError(t);
-                    finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(
-                        exchange, t, tagAndNamingStrategy, tagAndNamingAdapter
-                    );
-                },
-                overallRequestTracingState
-            ).run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            runnableWithTracing(
-                () -> {
-                    this.actual.onComplete();
-                    finalizeAndCompleteOverallRequestSpanAttachedToCurrentThread(
-                        exchange, null, tagAndNamingStrategy, tagAndNamingAdapter
-                    );
-                },
-                overallRequestTracingState
-            ).run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

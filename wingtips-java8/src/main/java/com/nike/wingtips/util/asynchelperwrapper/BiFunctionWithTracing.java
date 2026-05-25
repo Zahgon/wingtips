@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.BiFunction;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
 
     protected final BiFunction<T, U, R> origBiFunction;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public BiFunctionWithTracing(BiFunction<T, U, R> origBiFunction,
-                                 Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origBiFunction,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public BiFunctionWithTracing(BiFunction<T, U, R> origBiFunction, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origBiFunction, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public BiFunctionWithTracing(BiFunction<T, U, R> origBiFunction,
-                                 Deque<Span> spanStackForExecution,
-                                 Map<String, String> mdcContextMapForExecution) {
+    public BiFunctionWithTracing(BiFunction<T, U, R> origBiFunction, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origBiFunction == null)
             throw new IllegalArgumentException("origBiFunction cannot be null");
-
         this.origBiFunction = origBiFunction;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
      * @see BiFunctionWithTracing
      */
     public static <T, U, R> BiFunctionWithTracing<T, U, R> withTracing(BiFunction<T, U, R> origBiFunction) {
-        return new BiFunctionWithTracing<>(origBiFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,11 +111,8 @@ public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
      * @see BiFunctionWithTracing#BiFunctionWithTracing(BiFunction, Pair)
      * @see BiFunctionWithTracing
      */
-    public static <T, U, R> BiFunctionWithTracing<T, U, R> withTracing(
-        BiFunction<T, U, R> origBiFunction,
-        Pair<Deque<Span>, Map<String, String>> originalThreadInfo
-    ) {
-        return new BiFunctionWithTracing<>(origBiFunction, originalThreadInfo);
+    public static <T, U, R> BiFunctionWithTracing<T, U, R> withTracing(BiFunction<T, U, R> origBiFunction, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,23 +131,12 @@ public class BiFunctionWithTracing<T, U, R> implements BiFunction<T, U, R> {
      * @see BiFunctionWithTracing#BiFunctionWithTracing(BiFunction, Deque, Map)
      * @see BiFunctionWithTracing
      */
-    public static <T, U, R> BiFunctionWithTracing<T, U, R> withTracing(BiFunction<T, U, R> origBiFunction,
-                                                                       Deque<Span> spanStackForExecution,
-                                                                       Map<String, String> mdcContextMapForExecution) {
-        return new BiFunctionWithTracing<>(origBiFunction, spanStackForExecution, mdcContextMapForExecution);
+    public static <T, U, R> BiFunctionWithTracing<T, U, R> withTracing(BiFunction<T, U, R> origBiFunction, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public R apply(T t, U u) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origBiFunction.apply(t, u);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

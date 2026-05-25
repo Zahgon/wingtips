@@ -7,12 +7,9 @@ import com.nike.wingtips.TraceAndSpanIdGenerator;
 import com.nike.wingtips.TraceHeaders;
 import com.nike.wingtips.http.HttpRequestTracingUtils;
 import com.nike.wingtips.tags.KnownZipkinTags;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
-
 import javax.servlet.http.HttpServletRequest;
 
 /**
@@ -21,8 +18,7 @@ import javax.servlet.http.HttpServletRequest;
  */
 public class HttpSpanFactory {
 
-    protected static final String SPRING_BEST_MATCHING_PATTERN_REQUEST_ATTRIBUTE_KEY =
-        "org.springframework.web.servlet.HandlerMapping.bestMatchingPattern";
+    protected static final String SPRING_BEST_MATCHING_PATTERN_REQUEST_ATTRIBUTE_KEY = "org.springframework.web.servlet.HandlerMapping.bestMatchingPattern";
 
     /**
      * Intentionally private to force all access through static methods.
@@ -63,10 +59,7 @@ public class HttpSpanFactory {
      * or null if the request is null or doesn't contain the necessary headers.
      */
     public static Span fromHttpServletRequest(HttpServletRequest servletRequest, List<String> userIdHeaderKeys) {
-        if (servletRequest == null)
-            return null;
-
-        return HttpRequestTracingUtils.fromRequestWithHeaders(new RequestWithHeadersServletAdapter(servletRequest), userIdHeaderKeys);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -76,10 +69,7 @@ public class HttpSpanFactory {
      *          in list order - the first one found that is not null/empty will be returned.
      */
     public static String getUserIdFromHttpServletRequest(HttpServletRequest servletRequest, List<String> userIdHeaderKeys) {
-        if (servletRequest == null)
-            return null;
-
-        return HttpRequestTracingUtils.getUserIdFromRequestWithHeaders(new RequestWithHeadersServletAdapter(servletRequest), userIdHeaderKeys);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -111,30 +101,9 @@ public class HttpSpanFactory {
      *
      * @return The URI path template for this request, or null if no such path template could be determined.
      */
-    public static @Nullable String determineUriPathTemplate(@Nullable HttpServletRequest request) {
-        // Null might be passed in. If so, there's nothing we can do except return null ourselves.
-        if (request == null) {
-            return null;
-        }
-
-        // Try the Zipkin http.route attribute first. If this exists, then it is definitively what we want.
-        String path = getRequestAttributeAsString(request, KnownZipkinTags.HTTP_ROUTE);
-
-        if (StringUtils.isNotBlank(path)) {
-            // Found http.route. Use it.
-            return path;
-        }
-
-        // The Zipkin http.route attribute was null or blank, so try the Spring "best matching pattern" attribute.
-        path = getRequestAttributeAsString(request, SPRING_BEST_MATCHING_PATTERN_REQUEST_ATTRIBUTE_KEY);
-
-        if (StringUtils.isNotBlank(path)) {
-            // Found Spring best matching pattern. Use it.
-            return path;
-        }
-
-        // At this point we've struck out on finding a path template.
-        return null;
+    @Nullable
+    public static String determineUriPathTemplate(@Nullable HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -151,27 +120,13 @@ public class HttpSpanFactory {
      *
      * @return A Span name appropriate for a new root span for this request.
      */
-    public static @NotNull String getSpanName(@Nullable HttpServletRequest request) {
-        /*
-            NOTE: We used to use request.getServletPath() and request.getRequestURI() as last resorts, but that leads
-            to high cardinality span names (even with request.getServletPath(), thanks to different frameworks not
-            really honoring the contract for that method), which is really bad for visualization systems that try to
-            do any kind of analytics on your spans. Now that we have span tags and are auto-tagging spans with the
-            full path, we won't be missing data if we drop the full path from the span name. So if we don't have
-            a path at this point then we'll do what Zipkin does and just default to the HTTP method.
-        */
-
-        String pathTemplate = determineUriPathTemplate(request);
-        String method = (request == null) ? null : request.getMethod();
-
-        // HttpRequestTracingUtils.generateSafeSpanName() gives us what we want, and properly handles the case
-        //      where everything passed into it is null.
-        return HttpRequestTracingUtils.generateSafeSpanName(method, pathTemplate, (Integer)null);
+    @NotNull
+    public static String getSpanName(@Nullable HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getRequestAttributeAsString(HttpServletRequest request, String attrName) {
         Object attrValue = request.getAttribute(attrName);
         return (attrValue == null) ? null : attrValue.toString();
     }
-
 }

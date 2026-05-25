@@ -4,13 +4,10 @@ import com.nike.internal.util.Pair;
 import com.nike.wingtips.Span;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.util.TracingState;
-
 import org.slf4j.MDC;
-
 import java.util.Deque;
 import java.util.Map;
 import java.util.function.Predicate;
-
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.linkTracingToCurrentThread;
 import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFromCurrentThread;
 
@@ -22,7 +19,9 @@ import static com.nike.wingtips.util.AsyncWingtipsHelperStatic.unlinkTracingFrom
 public class PredicateWithTracing<T> implements Predicate<T> {
 
     protected final Predicate<T> origPredicate;
+
     protected final Deque<Span> spanStackForExecution;
+
     protected final Map<String, String> mdcContextMapForExecution;
 
     /**
@@ -53,13 +52,8 @@ public class PredicateWithTracing<T> implements Predicate<T> {
      * <p>You can pass in a {@link TracingState} for clearer less verbose code since it extends
      * {@code Pair<Deque<Span>, Map<String, String>>}.
      */
-    public PredicateWithTracing(Predicate<T> origPredicate,
-                                Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        this(
-            origPredicate,
-            (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(),
-            (originalThreadInfo == null) ? null : originalThreadInfo.getRight()
-        );
+    public PredicateWithTracing(Predicate<T> origPredicate, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        this(origPredicate, (originalThreadInfo == null) ? null : originalThreadInfo.getLeft(), (originalThreadInfo == null) ? null : originalThreadInfo.getRight());
     }
 
     /**
@@ -72,12 +66,9 @@ public class PredicateWithTracing<T> implements Predicate<T> {
      * <p>The trace and/or MDC info can be null and no error will be thrown, however any trace or MDC info that is null
      * means the corresponding info will not be available to the thread when the operation is executed.
      */
-    public PredicateWithTracing(Predicate<T> origPredicate,
-                                Deque<Span> spanStackForExecution,
-                                Map<String, String> mdcContextMapForExecution) {
+    public PredicateWithTracing(Predicate<T> origPredicate, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
         if (origPredicate == null)
             throw new IllegalArgumentException("origPredicate cannot be null");
-
         this.origPredicate = origPredicate;
         this.spanStackForExecution = spanStackForExecution;
         this.mdcContextMapForExecution = mdcContextMapForExecution;
@@ -98,7 +89,7 @@ public class PredicateWithTracing<T> implements Predicate<T> {
      * @see PredicateWithTracing
      */
     public static <T> PredicateWithTracing<T> withTracing(Predicate<T> origPredicate) {
-        return new PredicateWithTracing<>(origPredicate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,9 +111,8 @@ public class PredicateWithTracing<T> implements Predicate<T> {
      * @see PredicateWithTracing#PredicateWithTracing(Predicate, Pair)
      * @see PredicateWithTracing
      */
-    public static <T> PredicateWithTracing<T> withTracing(Predicate<T> origPredicate,
-                                                          Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
-        return new PredicateWithTracing<>(origPredicate, originalThreadInfo);
+    public static <T> PredicateWithTracing<T> withTracing(Predicate<T> origPredicate, Pair<Deque<Span>, Map<String, String>> originalThreadInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,23 +131,12 @@ public class PredicateWithTracing<T> implements Predicate<T> {
      * @see PredicateWithTracing#PredicateWithTracing(Predicate, Deque, Map)
      * @see PredicateWithTracing
      */
-    public static <T> PredicateWithTracing<T> withTracing(Predicate<T> origPredicate,
-                                                          Deque<Span> spanStackForExecution,
-                                                          Map<String, String> mdcContextMapForExecution) {
-        return new PredicateWithTracing<>(origPredicate, spanStackForExecution, mdcContextMapForExecution);
+    public static <T> PredicateWithTracing<T> withTracing(Predicate<T> origPredicate, Deque<Span> spanStackForExecution, Map<String, String> mdcContextMapForExecution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean test(T o) {
-        TracingState originalThreadInfo = null;
-        try {
-            originalThreadInfo =
-                linkTracingToCurrentThread(spanStackForExecution, mdcContextMapForExecution);
-
-            return origPredicate.test(o);
-        }
-        finally {
-            unlinkTracingFromCurrentThread(originalThreadInfo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

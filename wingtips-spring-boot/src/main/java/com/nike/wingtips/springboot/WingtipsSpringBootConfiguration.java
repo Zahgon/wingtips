@@ -3,7 +3,6 @@ package com.nike.wingtips.springboot;
 import com.nike.wingtips.Tracer;
 import com.nike.wingtips.servlet.RequestTracingFilter;
 import com.nike.wingtips.tags.ZipkinHttpTagStrategy;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -11,9 +10,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
-
 import java.io.IOException;
-
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -94,46 +91,7 @@ public class WingtipsSpringBootConfiguration {
     @Bean
     @ConditionalOnWebApplication
     public FilterRegistrationBean wingtipsRequestTracingFilter() {
-        if (wingtipsProperties.isWingtipsDisabled()) {
-            // We can't return null or create a FilterRegistrationBean that has a null filter inside as it will result
-            //      in a NullPointerException. So instead we'll return a do-nothing servlet filter.
-            return new FilterRegistrationBean(new DoNothingServletFilter());
-        }
-
-        // Allow projects to completely override the filter that gets used if desired. If not overridden then create
-        //      a new one.
-        if (requestTracingFilter == null) {
-            requestTracingFilter = new RequestTracingFilter();
-        }
-        
-        FilterRegistrationBean frb = new FilterRegistrationBean(requestTracingFilter);
-        // Add the user ID header keys init param if specified in the wingtips properties.
-        if (wingtipsProperties.getUserIdHeaderKeys() != null) {
-            frb.addInitParameter(
-                RequestTracingFilter.USER_ID_HEADER_KEYS_LIST_INIT_PARAM_NAME,
-                wingtipsProperties.getUserIdHeaderKeys()
-            );
-        }
-        
-        // Add the tagging strategy init param if specified in the wingtips properties.
-        if (wingtipsProperties.getServerSideSpanTaggingStrategy() != null) {
-            frb.addInitParameter(
-                RequestTracingFilter.TAG_AND_SPAN_NAMING_STRATEGY_INIT_PARAM_NAME,
-                wingtipsProperties.getServerSideSpanTaggingStrategy()
-            );
-        }
-
-        // Add the tagging adapter init param if specified in the wingtips properties.
-        if (wingtipsProperties.getServerSideSpanTaggingAdapter() != null) {
-            frb.addInitParameter(
-                RequestTracingFilter.TAG_AND_SPAN_NAMING_ADAPTER_INIT_PARAM_NAME,
-                wingtipsProperties.getServerSideSpanTaggingAdapter()
-            );
-        }
-
-        // Set the order so that the tracing filter is registered first
-        frb.setOrder(Ordered.HIGHEST_PRECEDENCE);
-        return frb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -142,19 +100,21 @@ public class WingtipsSpringBootConfiguration {
      * chain.
      */
     protected static class DoNothingServletFilter implements Filter {
-        @Override
-        @SuppressWarnings("RedundantThrows")
-        public void init(FilterConfig filterConfig) throws ServletException { }
 
         @Override
-        public void doFilter(ServletRequest request,
-                             ServletResponse response,
-                             FilterChain chain) throws IOException, ServletException {
-            chain.doFilter(request, response);
+        @SuppressWarnings("RedundantThrows")
+        public void init(FilterConfig filterConfig) throws ServletException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void destroy() { }
-    }
+        public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
+        @Override
+        public void destroy() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }
